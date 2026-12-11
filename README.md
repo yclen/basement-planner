@@ -12,3 +12,5 @@ Flip the switch at the top to **Planner** to see the room from above and drag th
 Add `#movie-den` (or `#guest-room`, `#gym-by-window`, `#empty` and so on) to the address to link straight to one version. The address updates as you switch.
 
 Everything is in `index.html`. It has no dependencies and nothing to build. Sizes are estimates from photos.
+
+Visitors can like rooms and publish their own designs. Names, likes and designs are public and stored in Firebase; `firestore.rules` is a copy of the rules that control what visitors can do.

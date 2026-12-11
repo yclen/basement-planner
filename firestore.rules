@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+match /databases/{database}/documents {
+function me() { return request.auth.uid; }
+function text(s, n) { return s is string && s.size() >= 1 && s.size() <= n && s.matches('[^<> ][^<>]*'); }
+function stamped(d) { return request.auth != null && d.uid == me() && d.at == request.time && text(d.by, 24); }
+// Published designs: at most 10 for each visitor, never changed after publishing
+match /designs/{id} {
+allow get: if true;
+allow list: if request.query.limit <= 100;
+allow create: if stamped(request.resource.data)
+&& request.resource.data.keys().hasOnly(['title', 'by', 'uid', 'code', 'at'])
+&& text(request.resource.data.title, 40)
+&& request.resource.data.code is string
+&& request.resource.data.code.size() <= 3500
+&& request.resource.data.code.matches('[a-z0-9-]+~[a-z0-9._]+')
+&& id.matches(me() + '_[0-9]');
+allow delete: if request.auth != null && resource.data.uid == me();
+}
+// Likes: one for each visitor on each room
+match /likes/{id} {
+allow get: if true;
+allow list: if request.query.limit <= 500;
+allow create, update: if stamped(request.resource.data)
+&& request.resource.data.keys().hasOnly(['room', 'by', 'uid', 'at'])
+&& request.resource.data.room is string
+&& request.resource.data.room.size() <= 140
+&& request.resource.data.room.matches('[A-Za-z0-9_-]+')
+&& id == request.resource.data.room + '~' + me();
+allow delete: if request.auth != null && resource.data.uid == me();
+}
+}
+}

@@ -68,15 +68,25 @@ body.walk main#views{position:relative}
 #tmsg{margin:0 0 6px;font-size:14px;min-height:20px}#tmsg.bad{color:#ffb0a8}
 #tools div{display:flex;justify-content:center;gap:8px}#tools button{pointer-events:auto;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#3a3f4c;color:#fff;touch-action:manipulation}
 body.walk.top #box3,body.top #stick{display:none!important}body.walk.top #boxp{display:block!important;height:100%;background:#1b1d23}body.top #boxp .hint{display:none}
-body.walk.top #plan{top:calc(64px + env(safe-area-inset-top));bottom:calc(144px + env(safe-area-inset-bottom));height:auto;height:calc(100% - 208px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+body.walk.top #plan{top:calc(90px + env(safe-area-inset-top));bottom:calc(144px + env(safe-area-inset-bottom));height:auto;height:calc(100% - 234px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 #strip .edited::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 2px 7px;border-radius:50%;background:#f0a92e}#strip .edited[aria-pressed=true]::after{background:#15181f}
 @media(max-height:480px){body.walk.top #plan{top:8px;height:calc(100% - 72px);width:64%}#sw{left:auto;right:calc(14px + env(safe-area-inset-right));transform:none}body.top #tools{left:64%;bottom:72px}#tools div{flex-wrap:wrap}body.walk #edit{display:none}}
 @media(prefers-reduced-motion:reduce){#sw::before{transition:none}}
 #share{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));height:44px;padding:0 13px;border:0;border-radius:22px;background:#23262fe6;color:#fff;box-shadow:0 2px 10px #0006;touch-action:manipulation}#share:disabled{display:none}
 #toast{position:absolute;z-index:2;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);margin:0;padding:9px 15px;border-radius:10px;background:#b6dc2a;color:#15181f;text-align:center;box-shadow:0 4px 16px #0008;pointer-events:none}#toast:empty{display:none}
 @media(max-height:480px){#share{top:calc(64px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right))}}
-#edit{display:none;position:absolute;left:14px;top:14px;min-height:40px;background:#23262fe6;border-color:#ffffff40;color:#fff}
-body.walk #hint3{bottom:auto;top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;text-align:center;max-width:min(520px,calc(100% - 28px));background:#23262fe6;color:#fff;font-size:13px;padding:6px 11px;border-radius:8px;transition:opacity .6s}
+#like{position:absolute;left:max(10px,env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:6px;height:44px;min-width:44px;padding:0 13px;border:0;border-radius:22px;background:#23262fe6;color:#fff;box-shadow:0 2px 10px #0006;touch-action:manipulation}#like path{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}#like[aria-pressed=true] path{fill:#ff5470;stroke:#ff5470}#like span:empty{display:none}
+#who{position:absolute;left:max(10px,env(safe-area-inset-left));top:calc(58px + env(safe-area-inset-top));max-width:calc(100% - 130px);min-height:28px;padding:3px 6px;border:0;background:none;color:#fff;font-size:13px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 2px #000}
+#like[hidden],#who[hidden],.pub[hidden]{display:none!important}
+#tools .pub,#pub3{background:#b6dc2a;color:#15181f;font-weight:600}#pub3{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(62px + env(safe-area-inset-top));height:40px;padding:0 13px;border:0;border-radius:20px;box-shadow:0 2px 10px #0006}body.top #pub3{display:none}
+@media(max-width:350px){#sw{width:160px!important}#sw::before{width:76px!important}#sw[aria-checked=true]::before{transform:translateX(76px)!important}#like{padding:0 10px}#tools button{padding:0 11px!important}}
+@media(max-height:480px){body.top #like{left:auto;right:calc(90px + env(safe-area-inset-right));top:calc(64px + env(safe-area-inset-top))}body.top #who{display:none}#pub3{top:calc(114px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right))}}
+#dlg{width:min(420px,calc(100% - 28px));max-height:min(560px,calc(100% - 40px));padding:20px;border:0;border-radius:16px;background:#23262f;color:#fff;box-shadow:0 12px 50px #000a}#dlg::backdrop{background:#0009}
+#dlg h2{margin:0 0 6px;font-size:19px;color:#fff}#dlg p{margin:0 0 14px;color:#c3c8d2;font-size:14px;line-height:1.45}#dlg label{display:block;margin:0 0 12px;color:#c3c8d2;font-size:13px}#dlg input{display:block;box-sizing:border-box;width:100%;height:44px;margin-top:4px;padding:0 12px;border:1px solid #596072;border-radius:10px;background:#15181f;color:#fff;font-size:16px}
+#dlg .err{margin:0 0 10px;color:#ffb0a8}#dlg .err:empty{display:none}#dlg .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}#dlg button{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#3a3f4c;color:#fff;font-size:15px}#dlg .go{background:#b6dc2a;color:#15181f;font-weight:600}#dlg button:disabled{opacity:.5}
+#dlg ul{list-style:none;margin:0 0 14px;padding:0}#dlg li{display:flex;gap:6px;margin:0 0 6px}#dlg li.n{padding:7px 2px;overflow-wrap:anywhere}#dlg li .open{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;gap:1px 10px;padding:9px 13px;text-align:left}#dlg .open b,#dlg .open i{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dlg .open i{grid-column:1;color:#c3c8d2;font-style:normal;font-size:13px}#dlg .open span{grid-column:2;grid-row:1/3;align-self:center;color:#ff8fa3}
+#edit{display:none;position:absolute;left:10px;top:94px;min-height:40px;background:#23262fe6;border-color:#ffffff40;color:#fff}
+body.walk #hint3{bottom:auto;top:calc(108px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;text-align:center;max-width:min(520px,calc(100% - 28px));background:#23262fe6;color:#fff;font-size:13px;padding:6px 11px;border-radius:8px;transition:opacity .6s}
 body.walk #hint3.gone{opacity:0}
 body.touch #stick{display:block}body.top:not(.touch) #edit{display:block}
 @media(min-width:1100px){#views{grid-template-rows:1fr;grid-template-columns:3fr 2fr}#views.plan,#views.d3{grid-template-columns:1fr}}
@@ -101,8 +111,8 @@ body.touch #stick{display:block}body.top:not(.touch) #edit{display:block}
 <main id="views">
   <div class="view" id="box3"><canvas id="gl" aria-label="3D view of the basement"></canvas><div id="aim"><span></span></div><div class="hint" id="hint3"></div></div>
   <div class="view" id="boxp"><svg id="plan" aria-label="Top-down plan of the basement"></svg><div class="hint">Drag to move, or drag the round handle to turn. R turns 90°, Shift+R 15°, arrow keys nudge. Hold Alt to turn off wall snap.</div></div>
-  <div id="ui"><div id="stick" role="img" aria-label="Walking stick: push to walk"><i></i></div><button id="sw" role="switch" aria-checked="false" aria-label="Planner view"><span>3D</span><span>Planner</span></button><button id="edit">Full editor</button><button id="share">Share</button><p id="toast" role="status"></p>
-    <div id="tools"><p id="tmsg" role="status"></p><div><button id="trot">Rotate</button><button id="tundo">Undo</button><button id="treset">Reset room</button></div></div><div id="strip" role="group" aria-label="Versions of the room"></div><button id="sl" class="arw" aria-label="Scroll left" hidden>‹</button><button id="sr" class="arw" aria-label="Scroll right" hidden>›</button></div>
+  <dialog id="dlg"></dialog><div id="ui"><div id="stick" role="img" aria-label="Walking stick: push to walk"><i></i></div><button id="sw" role="switch" aria-checked="false" aria-label="Planner view"><span>3D</span><span>Planner</span></button><button id="edit">Full editor</button><button id="share">Share</button><button id="like" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20.5C5 15.6 2.5 12 2.5 8.4 2.5 5.6 4.7 3.5 7.3 3.5c1.9 0 3.6 1 4.7 2.8 1.1-1.8 2.8-2.8 4.7-2.8 2.6 0 4.8 2.1 4.8 4.9 0 3.6-2.5 7.2-9.5 12.1z"/></svg><span></span></button><button id="who" hidden></button><button id="pub3" class="pub" hidden>Publish</button><p id="toast" role="status"></p>
+    <div id="tools"><p id="tmsg" role="status"></p><div><button id="trot">Rotate</button><button id="tundo">Undo</button><button id="treset">Reset</button><button id="pub" class="pub" hidden>Publish</button></div></div><div id="strip" role="group" aria-label="Versions of the room"></div><button id="sl" class="arw" aria-label="Scroll left" hidden>‹</button><button id="sr" class="arw" aria-label="Scroll right" hidden>›</button></div>
 </main>
 <aside>
   <section>
@@ -806,7 +816,8 @@ const spots=s=>{let k=0;return s.items.map(i=>[i.idea?"new"+k++:"own"+i.id,i]).f
 function saveRoom(){const was=new Map(spots(JSON.parse(base))),m={};for(const[k,i]of spots(st)){const o=was.get(k);if(!o||Math.abs(o.x-i.x)>.01||Math.abs(o.y-i.y)>.01||o.rot!==i.rot)m[k]=[i.x,i.y,i.rot]}
   const id=VIEWS[cur][0];if(Object.keys(m).length)rooms[id]=m;else delete rooms[id];write(KEYR,rooms);dots()}
 function loadRoom(){settle();base=JSON.stringify(st);const m=rooms[VIEWS[cur][0]];if(!m||typeof m!=="object")return;for(const[k,i]of spots(st)){const q=m[k];if(Array.isArray(q)&&q.length===3&&q.every(num)){i.rot=q[2];place(i,q[0],q[1],false)}}}
-const dots=()=>[...$("#strip").children].forEach((b,j)=>b.classList.toggle("edited",!!rooms[VIEWS[j][0]]));
+const pills=()=>[...$("#strip").querySelectorAll(".v")];
+const dots=()=>{pills().forEach((b,j)=>b.classList.toggle("edited",!!rooms[VIEWS[j][0]]));social()};
 function tools(msgs){if(!topv)return;const i=byId(sel),m=msgs||check(),t=$("#tmsg"),mine1=i&&m.find(q=>q[0].includes(i.name)),q=mine1||m[0];
   t.classList.toggle("bad",!!q);t.textContent=q?q[0]+(m.length>1?` (and ${m.length-1} more)`:""):show==="empty"?"Nothing to move here. Pick another room below.":i?i.name+". Drag the round handle to turn it.":TOUCH?"Drag anything to move it. Tap to select.":"Drag anything to move it. Click to select.";
   $("#trot").disabled=!i;$("#tundo").disabled=!undo.length;$("#treset").disabled=cur<0||!rooms[VIEWS[cur][0]]}
@@ -837,6 +848,60 @@ $("#share").onclick=async()=>{$("#share").blur();if(cur<0)return;const url=(loca
   try{await navigator.clipboard.writeText(url);toast((url.includes("~")?"Link copied. It opens the room the way you arranged it.":"Link copied.")+more)}catch{prompt("Copy this link:",url)}};
 // a link pasted into a tab that already has the page open
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&!(cur>=0&&VIEWS[cur][0]===h))location.reload()});
+// ---------- likes and published designs ----------
+// Stored in a small Firebase database. The key below only names the project: firestore.rules decides what visitors can do.
+const FB={key:"AIzaSyBkkfB0IJ9bLz6hO_piCCxZIeHwVmJJ5ns",path:"projects/basement-planner-21e57/databases/(default)/documents"},KEYU="basement-planner-visitor-v1";
+let gen=0,merged=false,online=false,designs=[],likes=[],asOf=0,busy=false,who=read(KEYU,{});if(!who||typeof who!=="object")who={};
+async function post(url,body,tok){const c=new AbortController,t=setTimeout(()=>c.abort(),12000);try{const q=await fetch(url,{method:"POST",signal:c.signal,headers:{"Content-Type":"application/json",...(tok?{Authorization:"Bearer "+tok}:{})},body:JSON.stringify(body)});if(!q.ok)throw Object.assign(new Error("database "+q.status),{status:q.status});return await q.json()}finally{clearTimeout(t)}}
+// Each browser gets an anonymous id the first time it likes or publishes something
+async function token(){if(who.tok&&who.exp>Date.now()+60000)return who.tok;let j=null;
+  if(who.ref)try{j=await post("https://securetoken.googleapis.com/v1/token?key="+FB.key,{grant_type:"refresh_token",refresh_token:who.ref});j={idToken:j.id_token,refreshToken:j.refresh_token,localId:j.user_id,expiresIn:j.expires_in}}catch(e){if(e.status!==400)throw e}
+  if(!j)j=await post("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+FB.key,{returnSecureToken:true});
+  Object.assign(who,{id:j.localId,tok:j.idToken,ref:j.refreshToken,exp:Date.now()+j.expiresIn*1000});write(KEYU,who);return who.tok}
+const commit=async w=>{gen++;const t=await token();const j=await post("https://firestore.googleapis.com/v1/"+FB.path+":commit",{writes:[w]},t);gen++;return j};
+const put=(path,f,fresh)=>commit({update:{name:FB.path+"/"+path,fields:Object.fromEntries(Object.entries(f).map(([k,v])=>[k,{stringValue:v}]))},updateTransforms:[{fieldPath:"at",setToServerValue:"REQUEST_TIME"}],...(fresh?{currentDocument:{exists:false}}:{})});
+const drop=path=>commit({delete:FB.path+"/"+path});
+async function list(c,n){const a=await post("https://firestore.googleapis.com/v1/"+FB.path+":runQuery",{structuredQuery:{from:[{collectionId:c}],orderBy:[{field:{fieldPath:"at"},direction:"DESCENDING"}],limit:n}});
+  return a.filter(q=>q.document).map(({document:d})=>{const o={id:d.name.split("/").pop(),at:Date.parse(d.fields.at?.timestampValue)||0};for(const k of["title","by","uid","code","room"])o[k]=tidy(d.fields[k]?.stringValue||"",4000);return o})}
+async function loadSocial(){const g=gen;try{const[d,l]=await Promise.all([list("designs",100),list("likes",500)]);if(busy||g!==gen)return;designs=d.filter(q=>q.title&&q.by&&unpack(q.code));likes=l.filter(q=>q.room&&q.by);online=true;asOf=Date.now();mergeDesigns()}catch(e){if(!online)social()}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&walk&&Date.now()-asOf>60000)loadSocial()});
+const liked=id=>{const d=designs.find(q=>q.id===id);return likes.filter(l=>l.room===id&&(!d||l.at>=d.at))},ranked=()=>[...designs].sort((a,b)=>liked(b.id).length-liked(a.id).length||b.at-a.at);
+// The most liked designs, your own, and the one on screen get a button in the bottom row. The rest are in the list.
+function mergeDesigns(){const p=$("#strip"),old=p.scrollWidth,left=p.scrollLeft,now=cur>=0?VIEWS[cur]:null,top=ranked(),code=now&&!now[3]&&now[1].startsWith("Shared: ")&&designs.find(d=>d.code===now[0]);if(code){now[3]=code;now[1]=code.title}
+  if(now&&now[3]&&!designs.some(d=>d.id===now[3].id)){now[1]="Shared: "+(VIEWS.find(v=>v[0]===now[0].split("~")[0])||["","design"])[1];now[3]=null}
+  const show=top.filter((d,i)=>i<5||d.uid===who.id||now&&now[3]&&now[3].id===d.id).map(d=>now&&now[3]&&now[3].id===d.id?now:designView(d));
+  const rest=VIEWS.filter(v=>!v[3]);VIEWS.splice(0,VIEWS.length,...show,...rest);if(now)cur=VIEWS.indexOf(now);row();const on=pills()[cur];p.scrollTo({left:!merged&&on?(now[3]||now[0]==="everything"?0:on.offsetLeft+on.offsetWidth/2-p.clientWidth/2):left<10?0:left+p.scrollWidth-old,behavior:"instant"});merged=true;arrows()}
+function designView(d){const v=unpack(d.code);v[1]=d.title;v[3]=d;return v}
+function openDesign(id){const d=designs.find(q=>q.id===id);if(!d)return;let i=VIEWS.findIndex(v=>v[3]&&v[3].id===id);if(i<0){VIEWS.unshift(designView(d));if(cur>=0)cur++;row();i=0}view(i)}
+const roomId=()=>{const v=VIEWS[cur];return!v?null:v[3]?v[3].id:v[0].includes("~")?null:v[0]};
+function social(){const id=online?roomId():null,v=VIEWS[cur],l=id?liked(id):[],mine1=l.some(q=>q.uid===who.id),names=[...(mine1?["you"]:[]),...l.filter(q=>q.uid!==who.id).map(q=>q.by)],d=v&&v[3];
+  const b=$("#like");b.hidden=!id;b.setAttribute("aria-pressed",mine1);b.setAttribute("aria-label",(mine1?"Unlike":"Like")+" this room, "+l.length+(l.length===1?" like":" likes"));b.lastElementChild.textContent=l.length||"";
+  const n=names.length,t=n?"Liked by "+(n<3?names.join(" and "):names[0]+", "+names[1]+" and "+(n-2)+(n===3?" other":" others")):"",w=$("#who");w.textContent=[d?"Made by "+d.by:"",t].filter(Boolean).join(" · ");w.hidden=!id||!w.textContent;w.disabled=!n;
+  for(const q of["#pub","#pub3"])$(q).hidden=!online||cur<0||!rooms[v[0]]}
+// Names and titles are always added to the page as plain text
+const tidy=(t,n)=>String(t).replace(/[<>\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2060-\u2069]/g,"").replace(/\s+/g," ").trim().slice(0,n).trim();
+const rude=t=>/fuck|shit|cunt|bitch|nigg|fagg|retard|whore|slut|porn|penis|vagina|hitler|nazi|rapist/.test(t.toLowerCase().replace(/[@4]/g,"a").replace(/[1!|]/g,"i").replace(/3/g,"e").replace(/0/g,"o").replace(/[$5]/g,"s").replace(/[^a-z]/g,""));
+function sheet(...k){if(locked())document.exitPointerLock();keys.clear();const d=$("#dlg");d.replaceChildren(...k);if(!d.open)d.showModal();d.scrollTop=0}
+const shut=()=>$("#dlg").close(),head=t=>{const h=document.createElement("h2");h.textContent=t;return h};$("#dlg").onclick=e=>{if(e.target===$("#dlg")){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)shut()}};
+// A small form. send() gets the tidied answers and returns an error message, or nothing when it worked
+function ask(title,note,fields,go,send){const f=document.createElement("form"),err=para("","err"),ins=fields.map(([t,v,n])=>{const l=document.createElement("label"),i=document.createElement("input");l.textContent=t;i.maxLength=n;i.value=v;i.autocomplete="off";l.append(i);f.append(l);return i}),ok=btn(go,null),no=btn("Cancel",shut);ok.type="submit";ok.className="go";no.type="button";err.setAttribute("role","alert");f.append(err,div("acts",no,ok));
+  f.onsubmit=async e=>{e.preventDefault();if(ok.disabled)return;const a=ins.map((i,k)=>tidy(i.value,fields[k][2])),b=a.findIndex(v=>!v);err.textContent="";if(b>=0){err.textContent="Please fill this in.";ins[b].focus();return}const x=a.findIndex(rude);if(x>=0){err.textContent="Please pick something friendlier.";ins[x].focus();return}ok.disabled=true;const m=await send(a);ok.disabled=false;if(m)err.textContent=m;else shut()};
+  sheet(head(title),para(note),f);ins.find(i=>!i.value)?.focus()}
+const FAIL="That didn't go through. Check your connection and try again.";
+async function setLike(id,on){if(busy)return;busy=true;const was=likes,me1=who.id;likes=likes.filter(l=>!(l.room===id&&l.uid===me1));if(on)likes=[{room:id,by:who.name,uid:me1,at:Infinity},...likes];social();
+  try{if(on){await token();await put("likes/"+id+"~"+who.id,{room:id,by:who.name,uid:who.id});likes=likes.map(l=>l.at===Infinity?{...l,uid:who.id}:l)}else await drop("likes/"+id+"~"+me1)}catch(e){likes=was;busy=false;social();return FAIL}
+  busy=false;row()}
+$("#like").onclick=async()=>{$("#like").blur();const id=roomId();if(!id||busy)return;const on=$("#like").getAttribute("aria-pressed")!=="true";
+  if(on&&!who.name){ask("What's your name?","Everyone who visits will see that you liked this. A first name or nickname is best.",[["Your name","",24]],"Like it",async([n])=>{who.name=n;const m=await setLike(id,true);if(m)delete who.name;write(KEYU,who);return m});return}
+  const m=await setLike(id,on);if(m)toast(m)};
+$("#who").onclick=()=>{const l=liked(roomId());if(!l.length)return;const u=document.createElement("ul");u.append(...l.map(q=>{const i=document.createElement("li");i.className="n";i.textContent=q.by+(q.uid===who.id?" (you)":"");return i}));sheet(head(l.length===1?"1 like":l.length+" likes"),u,div("acts",btn("Close",shut)))};
+$("#pub").onclick=$("#pub3").onclick=()=>{if(cur<0)return;const code=pack();if(!unpack(code)||code.length>3500){toast("Move something first, then publish.");return}if(designs.some(d=>d.code===code)){toast("This design is already published.");return}
+  const used=new Set(designs.filter(d=>d.uid===who.id).map(d=>d.id.split("_").pop())),slot="0123456789".split("").find(n=>!used.has(n));if(!slot){toast("You've published 10 designs. Delete one under Custom designs first.");return}
+  ask("Publish your design","It shows up under Custom designs for everyone who visits. You can delete it later from this browser."+(st.items.some(i=>!i.idea&&i.id>35)?" Things you added in the full editor aren't included.":""),[["Name your design","",40],["Your name",who.name||"",24]],"Publish",async([title,by])=>{
+    try{await token();const id=who.id+"_"+slot;await put("designs/"+id,{title,by,uid:who.id,code},true);who.name=by;write(KEYU,who);designs=[{id,title,by,uid:who.id,code,at:Date.now()-60000},...designs];mergeDesigns();openDesign(id);toast("Published! Anyone who visits can see it now.")}catch(e){return FAIL}})};
+function gallery(){const u=document.createElement("ul"),all=ranked();u.append(...all.map(d=>{const i=document.createElement("li"),b=btn("",()=>{shut();openDesign(d.id)}),t=document.createElement("b"),y=document.createElement("i"),n=document.createElement("span");b.className="open";t.textContent=d.title;y.textContent="by "+d.by;n.textContent="\u2665 "+liked(d.id).length;b.append(t,y,n);i.append(b);
+    if(d.uid===who.id){const x=btn("Delete",async()=>{if(!confirm(`Delete "${d.title}"? It will be gone for everyone.`))return;x.disabled=true;try{await drop("designs/"+d.id);designs=designs.filter(q=>q.id!==d.id);mergeDesigns();gallery()}catch{x.disabled=false;toast(FAIL);shut()}});i.append(x)}return i}));
+  sheet(head("Custom designs"),para(all.length?"Made by people who visited. The most liked are first.":"Nobody has published one yet. Move things around in Planner, then press Publish to add the first one."),u,div("acts",btn("Close",shut)));if(Date.now()-asOf>20000){asOf=Date.now();const h=$("#dlg h2");loadSocial().then(()=>{if($("#dlg").open&&$("#dlg h2")===h)gallery()})}}
 // ---------- the row of versions along the bottom ----------
 // Flipping through these never touches the layout being edited in the planner.
 const today=()=>{const n=arrange(null);return n};
@@ -846,12 +911,15 @@ const SETUPS=["Gym by window","Gym by whiteboard","Desk by stairs","Desk by wind
 const OLD={"setup-1":"gym-by-window","setup-2":"gym-by-whiteboard","setup-3":"desk-by-stairs","setup-4":"desk-by-window",couch:"gym-couch"};
 let built=false;
 function strip(){if(!built){built=true;SETUPS.forEach((t,i)=>VIEWS.push([slug(t),t,()=>[essentials(COMBOS[i]).n,"all"]]));for(const t in IDEAS)VIEWS.push([slug(t),t,()=>[essentials(IDEAS[t]).n,"all"]]);
-    const sh=unpack(location.hash.slice(1)),first=VIEWS.length&&[VIEWS[3][0],VIEWS[3+SETUPS.length][0],sh&&VIEWS[0][0]];if(sh)VIEWS.unshift(sh);
-    $("#strip").replaceChildren(...VIEWS.map((v,i)=>{const b=btn(v[1],()=>view(i));if(first.includes(v[0]))b.className="new";return b}));dots();arrows()}
-  for(const b of $("#strip").children)b.setAttribute("aria-pressed","false")}
+    const sh=unpack(location.hash.slice(1));FIRST=[VIEWS[0][0],VIEWS[3][0],VIEWS[3+SETUPS.length][0]];if(sh)VIEWS.unshift(sh);row();loadSocial()}
+  for(const b of pills())b.setAttribute("aria-pressed","false")}
+let FIRST=[];
+function row(){const at=$("#strip").scrollLeft;$("#strip").replaceChildren(...VIEWS.map((v,i)=>{const b=btn(v[1],()=>view(i));b.className="v"+(FIRST.includes(v[0])&&i?" new":"");b.setAttribute("aria-pressed",i===cur);return b}));
+  if(online){const g=btn("Custom designs"+(designs.length?" ("+designs.length+")":""),gallery);$("#strip").prepend(g);pills()[0].classList.add("new")}
+  $("#strip").scrollTo({left:at,behavior:"instant"});  dots();arrows()}
 function view(i){i=(i+VIEWS.length)%VIEWS.length;cur=i;const keep=st;st=mine;const[n,s]=VIEWS[i][2]();st=n||keep;show=s;sel=null;undo=[];loadRoom();render();aim();
-  [...$("#strip").children].forEach((b,j)=>b.setAttribute("aria-pressed",j===i));const b=$("#strip").children[i],p=$("#strip");p.scrollTo({left:b.offsetLeft-(p.clientWidth-b.offsetWidth)/2,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});b.blur();
-  history.replaceState(null,"","#"+VIEWS[i][0]);$("#share").disabled=false}
+  pills().forEach((b,j)=>b.setAttribute("aria-pressed",j===i));const b=pills()[i],p=$("#strip");p.scrollTo({left:b.offsetLeft-(p.clientWidth-b.offsetWidth)/2,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});b.blur();
+  history.replaceState(null,"","#"+VIEWS[i][0]);$("#share").disabled=false;social()}
 {const s=$("#stick"),k=s.firstElementChild;let id=null;const set=(x,y)=>{const l=Math.hypot(x,y),m=Math.min(1,l/46),a=l?m/l:0;stick.x=m<.12?0:x*a;stick.y=m<.12?0:y*a;k.style.transform=`translate(${x*a*40}px,${y*a*40}px)`};
   const mv=e=>{if(e.pointerId!==id)return;const b=s.getBoundingClientRect();set(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2)};
   s.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;try{s.setPointerCapture(id)}catch{}mv(e);e.preventDefault()};s.onpointermove=mv;s.onpointerup=s.onpointercancel=s.onlostpointercapture=e=>{if(e.pointerId===id){id=null;set(0,0)}}}
@@ -925,7 +993,7 @@ $("#next").onclick=()=>{const c=st.arr?COMBOS.findIndex(o=>Object.keys(o).every(
 $("#shows").onclick=e=>{const v=e.target.dataset.s;if(v){show=v;render()}};
 function mode(v){$("#views").className=v;for(const b of $("#modes").children)b.setAttribute("aria-pressed",b.dataset.v===v);draw3()}
 $("#modes").onclick=e=>{const v=e.target.dataset.v;if(v){if(walk)setWalk(false);mode(v)}};
-addEventListener("keydown",e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();
+addEventListener("keydown",e=>{if($("#dlg").open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();
   if(walk&&k==="p"&&!e.repeat&&!e.ctrlKey&&!e.metaKey){setTop(!topv);return}if(topv&&k==="escape"){setTop(false);return}
   if(walk){if((k==="n"||k==="b")&&!e.repeat&&!e.ctrlKey&&!e.metaKey){view(cur+(k==="n"?1:cur<0?0:-1));return}if(topv);else if(MOVE[k]&&!e.ctrlKey&&!e.metaKey){keys.add(MOVE[k]);e.preventDefault()}if(!topv)return}
   if((e.ctrlKey||e.metaKey)&&k==="z"){e.preventDefault();$("#undo").click();return}if(e.ctrlKey||e.metaKey||e.altKey)return;
