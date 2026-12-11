@@ -72,7 +72,10 @@ body.walk.top #plan{top:calc(64px + env(safe-area-inset-top));bottom:calc(144px 
 #strip .edited::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 2px 7px;border-radius:50%;background:#f0a92e}#strip .edited[aria-pressed=true]::after{background:#15181f}
 @media(max-height:480px){body.walk.top #plan{top:8px;height:calc(100% - 72px);width:64%}#sw{left:auto;right:calc(14px + env(safe-area-inset-right));transform:none}body.top #tools{left:64%;bottom:72px}#tools div{flex-wrap:wrap}body.walk #edit{display:none}}
 @media(prefers-reduced-motion:reduce){#sw::before{transition:none}}
-#edit{display:none;position:absolute;right:14px;top:14px;min-height:40px;background:#23262fe6;border-color:#ffffff40;color:#fff}
+#share{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));height:44px;padding:0 13px;border:0;border-radius:22px;background:#23262fe6;color:#fff;box-shadow:0 2px 10px #0006;touch-action:manipulation}#share:disabled{display:none}
+#toast{position:absolute;z-index:2;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);margin:0;padding:9px 15px;border-radius:10px;background:#b6dc2a;color:#15181f;text-align:center;box-shadow:0 4px 16px #0008;pointer-events:none}#toast:empty{display:none}
+@media(max-height:480px){#share{top:calc(64px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right))}}
+#edit{display:none;position:absolute;left:14px;top:14px;min-height:40px;background:#23262fe6;border-color:#ffffff40;color:#fff}
 body.walk #hint3{bottom:auto;top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;text-align:center;max-width:min(520px,calc(100% - 28px));background:#23262fe6;color:#fff;font-size:13px;padding:6px 11px;border-radius:8px;transition:opacity .6s}
 body.walk #hint3.gone{opacity:0}
 body.touch #stick{display:block}body.top:not(.touch) #edit{display:block}
@@ -98,7 +101,7 @@ body.touch #stick{display:block}body.top:not(.touch) #edit{display:block}
 <main id="views">
   <div class="view" id="box3"><canvas id="gl" aria-label="3D view of the basement"></canvas><div id="aim"><span></span></div><div class="hint" id="hint3"></div></div>
   <div class="view" id="boxp"><svg id="plan" aria-label="Top-down plan of the basement"></svg><div class="hint">Drag to move. R rotates 90°, Shift+R 15°, arrow keys nudge. Hold Alt to turn off wall snap.</div></div>
-  <div id="ui"><div id="stick" role="img" aria-label="Walking stick: push to walk"><i></i></div><button id="sw" role="switch" aria-checked="false" aria-label="Planner view"><span>3D</span><span>Planner</span></button><button id="edit">Full editor</button>
+  <div id="ui"><div id="stick" role="img" aria-label="Walking stick: push to walk"><i></i></div><button id="sw" role="switch" aria-checked="false" aria-label="Planner view"><span>3D</span><span>Planner</span></button><button id="edit">Full editor</button><button id="share">Share</button><p id="toast" role="status"></p>
     <div id="tools"><p id="tmsg" role="status"></p><div><button id="trot">Rotate</button><button id="tundo">Undo</button><button id="treset">Reset room</button></div></div><div id="strip" role="group" aria-label="Versions of the room"></div><button id="sl" class="arw" aria-label="Scroll left" hidden>‹</button><button id="sr" class="arw" aria-label="Scroll right" hidden>›</button></div>
 </main>
 <aside>
@@ -646,7 +649,7 @@ document.addEventListener("pointerlockchange",()=>{if(!locked()){freed=performan
 addEventListener("keyup",e=>{const m=MOVE[e.key.toLowerCase()];if(m)keys.delete(m)});addEventListener("blur",()=>keys.clear());
 let mineUndo=[];const setTopOff=()=>{topv=false;document.body.classList.remove("top");$("#sw").setAttribute("aria-checked","false")};
 function setWalk(v,quiet){if(v&&!gl)return;const was=walk;walk=v;keys.clear();document.body.classList.toggle("walk",v);stick.x=stick.y=0;$("#walk").setAttribute("aria-pressed",v);$("#walk").textContent=v?"Stop walking":"Walk around";
-  if(v&&!was){Object.assign(me,{x:st.room.W-16,y:st.room.D-30,z:Math.min(64,st.room.H-6),yaw:-2.7,pitch:TOUCH?-.3:-.12,vx:0,vy:0});sel=null;mine=st;mineShow=show;mineUndo=undo;undo=[];cur=-1;strip();render();$("#walk").blur();last=performance.now();requestAnimationFrame(step);if(!quiet&&!TOUCH)grab();aim()}
+  if(v&&!was){Object.assign(me,{x:st.room.W-16,y:st.room.D-30,z:Math.min(64,st.room.H-6),yaw:-2.7,pitch:TOUCH?-.3:-.12,vx:0,vy:0});sel=null;mine=st;mineShow=show;mineUndo=undo;undo=[];cur=-1;$("#share").disabled=true;strip();render();$("#walk").blur();last=performance.now();requestAnimationFrame(step);if(!quiet&&!TOUCH)grab();aim()}
   if(!v&&mine){setTopOff();st=mine;show=mineShow;undo=mineUndo;mine=null;sel=null;history.replaceState(null,"",location.pathname+location.search);render()}
   if(!v&&locked())document.exitPointerLock();hint();draw3()}
 // ---------- the 3D / Planner switch ----------
@@ -664,6 +667,29 @@ function setTop(v){if(!walk||v===topv)return;topv=v;keys.clear();stick.x=stick.y
 $("#sw").onclick=()=>{setTop(!topv);$("#sw").blur()};
 $("#trot").onclick=()=>rotate(90);$("#tundo").onclick=()=>$("#undo").click();
 $("#treset").onclick=()=>change(()=>{st=JSON.parse(base);sel=null});
+// ---------- share links ----------
+// A link is #room~moves. Moves are key.x.y.turn, plus width.depth.height if resized, in tenths of an inch.
+const SITE="https://yclen.github.io/basement-planner/",ROOMK=["W","D","H","S"];
+function plain(id,room){const keep=st;st=original();Object.assign(st.room,room);const[n,s]=VIEWS.find(v=>v[0]===id)[2]();st=n;settle();const out=[st,s];st=keep;return out}
+function pack(){const id=VIEWS[cur][0].split("~")[0],o=original().room,q=v=>Math.round(v*10),t=[];
+  if(ROOMK.some(k=>q(st.room[k])!==q(o[k])))t.push(["r",...ROOMK.map(k=>q(st.room[k]))].join("."));
+  const was=new Map(spots(plain(id,st.room)[0]));
+  for(const[k,i]of spots(st)){if(k[0]==="o"&&i.id>35)continue;const b=was.get(k),z=!b||["w","d","h"].some(a=>q(b[a])!==q(i[a]));if(!z&&["x","y"].every(a=>q(b[a])===q(i[a]))&&b.rot===i.rot)continue;
+    t.push([k.replace("own","").replace("new","n"),q(i.x),q(i.y),Math.round(i.rot),...(z?[q(i.w),q(i.d),q(i.h)]:[])].join("."))}
+  return id+(t.length?"~"+t.join("_"):"")}
+function unpack(h){const c=h.indexOf("~"),m=[h,h.slice(0,c),h.slice(c+1)];if(c<1||h.length>4000||!m[2].split("_").every(q=>/^(r|n?\d{1,4})(\.\d{1,5}){3,6}$/.test(q)))return null;const v=VIEWS.find(v=>v[0]===m[1]);if(!v)return null;
+  const t=m[2].split("_").map(q=>q.split(".")),room={},ok=(v,a,b)=>v>=a&&v<=b,R=t.find(q=>q[0]==="r");
+  if(R){if(R.length!==5||!R.slice(1).every(v=>ok(v/10,60,1200)))return null;ROOMK.forEach((k,i)=>room[k]=R[i+1]/10)}
+  return[h,"Shared: "+v[1],()=>{const[n,s]=plain(m[1],room),keep=st;st=n;const to=new Map(st.items.map(i=>["own"+i.id,i]));for(const[k,i]of spots(st))to.set(k,i);
+    for(const q of t){if(q===R)continue;const i=to.get(q[0][0]==="n"?"new"+q[0].slice(1):"own"+q[0]);if(!i||(q.length!==4&&q.length!==7))continue;const z=q.slice(4).map(v=>v/10);if(!z.every(v=>ok(v,1,600)))continue;
+      if(z.length)[i.w,i.d,i.h]=z;unshelf(i);i.tossed=false;i.rot=q[3]%360;place(i,q[1]/10,q[2]/10,false)}
+    st=keep;return[n,s]}]}
+let toastT;function toast(t){$("#toast").textContent=t;$("#hint3").classList.add("gone");clearTimeout(toastT);toastT=setTimeout(()=>$("#toast").textContent="",4500)}
+$("#share").onclick=async()=>{$("#share").blur();if(cur<0)return;const url=(location.protocol==="https:"?location.origin+location.pathname:SITE)+"#"+pack(),more=st.items.some(i=>!i.idea&&i.id>35)?" Things you added in the full editor aren't included.":"";
+  if(TOUCH&&navigator.share){try{await navigator.share({title:"Basement planner",url});if(more)toast(more.trim());return}catch(e){if(e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(url);toast((url.includes("~")?"Link copied. It opens the room the way you arranged it.":"Link copied.")+more)}catch{prompt("Copy this link:",url)}};
+// a link pasted into a tab that already has the page open
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&!(cur>=0&&VIEWS[cur][0]===h))location.reload()});
 // ---------- the row of versions along the bottom ----------
 // Flipping through these never touches the layout being edited in the planner.
 const today=()=>{const n=arrange(null);return n};
@@ -673,11 +699,12 @@ const SETUPS=["Gym by window","Gym by whiteboard","Desk by stairs","Desk by wind
 const OLD={"setup-1":"gym-by-window","setup-2":"gym-by-whiteboard","setup-3":"desk-by-stairs","setup-4":"desk-by-window",couch:"gym-couch"};
 let built=false;
 function strip(){if(!built){built=true;SETUPS.forEach((t,i)=>VIEWS.push([slug(t),t,()=>[essentials(COMBOS[i]).n,"all"]]));for(const t in IDEAS)VIEWS.push([slug(t),t,()=>[essentials(IDEAS[t]).n,"all"]]);
-    $("#strip").replaceChildren(...VIEWS.map((v,i)=>{const b=btn(v[1],()=>view(i));if(i===3||i===3+SETUPS.length)b.className="new";return b}));dots();arrows()}
+    const sh=unpack(location.hash.slice(1)),first=VIEWS.length&&[VIEWS[3][0],VIEWS[3+SETUPS.length][0],sh&&VIEWS[0][0]];if(sh)VIEWS.unshift(sh);
+    $("#strip").replaceChildren(...VIEWS.map((v,i)=>{const b=btn(v[1],()=>view(i));if(first.includes(v[0]))b.className="new";return b}));dots();arrows()}
   for(const b of $("#strip").children)b.setAttribute("aria-pressed","false")}
 function view(i){i=(i+VIEWS.length)%VIEWS.length;cur=i;const keep=st;st=mine;const[n,s]=VIEWS[i][2]();st=n||keep;show=s;sel=null;undo=[];loadRoom();render();aim();
   [...$("#strip").children].forEach((b,j)=>b.setAttribute("aria-pressed",j===i));const b=$("#strip").children[i],p=$("#strip");p.scrollTo({left:b.offsetLeft-(p.clientWidth-b.offsetWidth)/2,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});b.blur();
-  history.replaceState(null,"","#"+VIEWS[i][0])}
+  history.replaceState(null,"","#"+VIEWS[i][0]);$("#share").disabled=false}
 {const s=$("#stick"),k=s.firstElementChild;let id=null;const set=(x,y)=>{const l=Math.hypot(x,y),m=Math.min(1,l/46),a=l?m/l:0;stick.x=m<.12?0:x*a;stick.y=m<.12?0:y*a;k.style.transform=`translate(${x*a*40}px,${y*a*40}px)`};
   const mv=e=>{if(e.pointerId!==id)return;const b=s.getBoundingClientRect();set(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2)};
   s.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;try{s.setPointerCapture(id)}catch{}mv(e);e.preventDefault()};s.onpointermove=mv;s.onpointerup=s.onpointercancel=s.onlostpointercapture=e=>{if(e.pointerId===id){id=null;set(0,0)}}}
@@ -760,7 +787,7 @@ addEventListener("keydown",e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)
 new ResizeObserver(draw3).observe(cv);
 drawLayouts();render();hint();
 // the link opens in the walkthrough; #movie-den and so on open a certain version
-if(gl){setWalk(true,true);const h=location.hash.slice(1),i=VIEWS.findIndex(v=>v[0]===(OLD[h]||h));if(i>=0)view(i);else if(JSON.stringify(st.items)===JSON.stringify(original().items))view(0)}else if(TOUCH)document.body.classList.remove("touch");
+if(gl){setWalk(true,true);const h=location.hash.slice(1),i=VIEWS.findIndex(v=>v[0]===(OLD[h]||h));if(i>=0)view(i);else if(h||JSON.stringify(st.items)===JSON.stringify(original().items))view(VIEWS.findIndex(v=>v[0]==="everything"))}else if(TOUCH)document.body.classList.remove("touch");
 </script>
 </body>
 </html>
