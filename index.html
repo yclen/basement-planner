@@ -44,7 +44,7 @@ p{margin:6px 0}.mute{color:var(--mute);font-size:12.5px}
 #list button[aria-current=true]{border-color:var(--sel)}
 #list .tag{color:var(--mute);font-size:12px;white-space:nowrap}
 #plan text{font:600 5.2px system-ui,sans-serif;pointer-events:none;text-anchor:middle;dominant-baseline:middle}
-#plan .it{cursor:grab}
+#plan .it{cursor:grab}#plan .turn{cursor:grab}#plan .fr{pointer-events:none}
 body.walk{grid-template-columns:minmax(0,1fr)}body.walk aside{display:none}body.walk #views{grid-template-columns:1fr;grid-template-rows:1fr}body.walk #boxp{display:none}body.walk #box3{display:block!important}
 #aim{display:none;position:absolute;left:50%;top:50%;pointer-events:none}body.walk #aim{display:block}#aim::before{content:"";position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0008}#aim span{position:absolute;top:14px;transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:13px;text-shadow:0 1px 3px #000,0 0 2px #000}
 body.walk{display:block;height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none;background:#1b1d23}body.walk header{display:none}body.walk main#views{display:block;height:100%}body.walk #box3{height:100%}
@@ -100,7 +100,7 @@ body.touch #stick{display:block}body.top:not(.touch) #edit{display:block}
 </header>
 <main id="views">
   <div class="view" id="box3"><canvas id="gl" aria-label="3D view of the basement"></canvas><div id="aim"><span></span></div><div class="hint" id="hint3"></div></div>
-  <div class="view" id="boxp"><svg id="plan" aria-label="Top-down plan of the basement"></svg><div class="hint">Drag to move. R rotates 90°, Shift+R 15°, arrow keys nudge. Hold Alt to turn off wall snap.</div></div>
+  <div class="view" id="boxp"><svg id="plan" aria-label="Top-down plan of the basement"></svg><div class="hint">Drag to move, or drag the round handle to turn. R turns 90°, Shift+R 15°, arrow keys nudge. Hold Alt to turn off wall snap.</div></div>
   <div id="ui"><div id="stick" role="img" aria-label="Walking stick: push to walk"><i></i></div><button id="sw" role="switch" aria-checked="false" aria-label="Planner view"><span>3D</span><span>Planner</span></button><button id="edit">Full editor</button><button id="share">Share</button><p id="toast" role="status"></p>
     <div id="tools"><p id="tmsg" role="status"></p><div><button id="trot">Rotate</button><button id="tundo">Undo</button><button id="treset">Reset room</button></div></div><div id="strip" role="group" aria-label="Versions of the room"></div><button id="sl" class="arw" aria-label="Scroll left" hidden>‹</button><button id="sr" class="arw" aria-label="Scroll right" hidden>›</button></div>
 </main>
@@ -446,7 +446,8 @@ function aabb(i){const p=corners(i),x=p.map(q=>q[0]),y=p.map(q=>q[1]);return{x0:
 function hit(a,b){const A=corners(a,.5),B=corners(b,.5);
   for(const P of[A,B])for(let k=0;k<2;k++){const n=[P[k+1][1]-P[k][1],P[k][0]-P[k+1][0]],f=q=>q[0]*n[0]+q[1]*n[1],a1=A.map(f),b1=B.map(f);
     if(Math.max(...a1)<=Math.min(...b1)||Math.max(...b1)<=Math.min(...a1))return false}return true}
-const tucks=(a,b)=>(a.under&&b.h<=a.under)||(b.under&&a.h<=b.under);
+// Small things can sit under a table, but a table can't go under another table
+const tucks=(a,b)=>!(a.under&&b.under)&&!!((a.under&&b.h<=a.under)||(b.under&&a.h<=b.under));
 const stairRoom=x=>(stairs().x1-x)/RUN*st.room.H-9;
 function hitsStairs(i){const s=stairs(),r={x:(s.x0+s.x1)/2,y:(s.y0+s.y1)/2,w:RUN,d:SW,rot:0};
   return hit(i,r)&&i.h>stairRoom(Math.min(aabb(i).x1,s.x1))}
@@ -532,6 +533,12 @@ const say2=t=>{$("#arrmsg").textContent=t};
 const svg=$("#plan"),NS="http://www.w3.org/2000/svg";
 function el(p,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.append(e);return e}
 const lum=c=>{const n=parseInt(c.slice(1),16);return(.3*(n>>16)+.59*(n>>8&255)+.11*(n&255))>140};
+// Which side is the front, in degrees clockwise from the object's right side. Most face down the plan (90).
+const FRONT={gym:0,mirror:0,scooter:0,treadmill:180,rower:180,chair:270,labchair:270,couch:270,bike:270};
+const front=i=>FRONT[i.shape]??90,reach=(i,a)=>Math.round(a/90)%2?i.d/2:i.w/2;
+// The turn handle sits off the front edge, or off the back if the front is against the edge of the plan
+function handle(i,flip){const at=q=>{const a=(front(i)+(q?180:0)),t=(a+i.rot)*Math.PI/180,l=reach(i,a)+13;return[i.x+Math.cos(t)*l,i.y+Math.sin(t)*l]};
+  if(flip===undefined){const ok=q=>{const[x,y]=at(q);return x>-6&&y>-6&&x<st.room.W+6&&y<total()+6};flip=!ok(false)&&ok(true)}return{flip,p:at(flip)}}
 function drawPlan(){const{W,D,S}=st.room,T=total(),s=stairs();svg.replaceChildren();svg.setAttribute("viewBox",`-14 -14 ${W+28} ${T+28}`);
   el(svg,"rect",{x:-5,y:-5,width:W+10,height:T+10,fill:C.lime});
   el(svg,"rect",{x:0,y:0,width:W,height:T,fill:"#c9d0ee"});
@@ -548,22 +555,31 @@ function drawPlan(){const{W,D,S}=st.room,T=total(),s=stairs();svg.replaceChildre
     const max=Math.max(1,Math.floor(thick/5.6)),lines=[""];for(const w of i.name.split(" ")){const c=lines.length-1;if(lines[c]&&(lines[c]+" "+w).length*2.9>len)lines.push(w);else lines[c]=(lines[c]+" "+w).trim()}
     const widest=Math.max(...lines.map(q=>q.length)),fs=Math.min(5.2,len/widest*1.75,thick/lines.length*.85);
     if(fs>2.3)lines.forEach((q,n)=>el(g,"text",{fill:lum(i.color)?"#15181f":"#fff",style:`font-size:${fs}px`,transform:`translate(${i.x} ${i.y})${tall?" rotate(-90)":""} translate(0 ${(n-(lines.length-1)/2)*fs*1.1})`},q));
+    {const a=front(i),l=reach(i,a),k=Math.min(4.2,l*.42,reach(i,a+90)*.7),dk=lum(i.color);el(g,"path",{class:"fr",d:`M${l-.9} 0L${l-.9-k} ${-k*.95}V${k*.95}Z`,fill:dk?"#15181f":"#fff",stroke:dk?"#fff":"#15181f","stroke-width":.35,transform:`translate(${i.x} ${i.y}) rotate(${i.rot+a})`})}
     el(g,"title",{},`${i.name}: ${ftin(i.w)} × ${ftin(i.d)} × ${ftin(i.h)} tall`)};
   const l=onFloor(vis());
-  vis().filter(i=>i.flat).forEach(i=>{const g=el(svg,"g",i.shape==="gymmat"?{}:{class:"it","data-id":i.id});el(g,"rect",{x:-i.w/2,y:-i.d/2,width:i.w,height:i.d,fill:i.color,"fill-opacity":.45,stroke:i.id===sel?"#f08a00":i.color,"stroke-width":i.id===sel?2:1,transform:`translate(${i.x} ${i.y}) rotate(${i.rot})`});el(g,"title",{},i.name)});
+  vis().filter(i=>i.flat).forEach(i=>{const g=el(svg,"g",{class:"it","data-id":i.id});el(g,"rect",{x:-i.w/2,y:-i.d/2,width:i.w,height:i.d,fill:i.color,"fill-opacity":.45,stroke:i.id===sel?"#f08a00":i.color,"stroke-width":i.id===sel?2:1,transform:`translate(${i.x} ${i.y}) rotate(${i.rot})`});el(g,"title",{},i.name)});
   l.filter(i=>i.under).forEach(draw);l.filter(i=>!i.under&&i.id!==sel).forEach(draw);
   const sg=el(svg,"g",{"pointer-events":"none",opacity:.75});for(let x=s.x0;x<s.x1;x+=10)el(sg,"rect",{x,y:s.y0,width:10,height:SW,fill:"none",stroke:"#4a2f20","stroke-width":.9});
   el(svg,"text",{x:s.x1-34,y:s.y0+SW/2,fill:"#4a2f20"},"Stairs, up ←");
   for(const f of fixed()){const g=el(svg,"rect",{x:f.x-f.w/2,y:f.y-f.d/2,width:f.w,height:f.d,fill:f.color,stroke:"#fff","stroke-width":.8});el(g,"title",{},f.name+" (fixed)")}
   const c=byId(sel);if(c&&l.includes(c)&&!c.under)draw(c);
-  if(topv){const g=el(svg,"g",{"pointer-events":"none",transform:`translate(${me.x} ${me.y}) rotate(${me.yaw*180/Math.PI})`});el(g,"path",{d:"M0 0L26 -15A30 30 0 0 1 26 15Z",fill:"#f08a00","fill-opacity":.3});el(g,"circle",{r:4,fill:"#f08a00",stroke:"#fff","stroke-width":1.2})}}
+  const tn=c&&!c.tossed&&!c.on&&vis().includes(c)?c:null;
+  const turnG=()=>{if(!tn)return;const{p:[hx,hy]}=handle(tn,pd&&pd.turn?pd.flip:undefined),d=Math.hypot(hx-tn.x,hy-tn.y)||1,q=(d-13)/d,g=el(svg,"g",{class:"turn"});
+    el(g,"line",{x1:tn.x+(hx-tn.x)*q,y1:tn.y+(hy-tn.y)*q,x2:hx,y2:hy,stroke:"#f08a00","stroke-width":1.6});el(g,"circle",{cx:hx,cy:hy,r:13,fill:"#000","fill-opacity":0});el(g,"circle",{cx:hx,cy:hy,r:6.5,fill:"#fff",stroke:"#f08a00","stroke-width":1.8});
+    const u=el(g,"g",{transform:`translate(${hx} ${hy})`});el(u,"path",{d:"M2.9 -1.2A3.1 3.1 0 1 0 2.6 1.7",fill:"none",stroke:"#15181f","stroke-width":1.1});el(u,"path",{d:"M4.3 -3.2V.1H1Z",fill:"#15181f"});el(g,"title",{},"Drag to turn")};
+  if(topv){const g=el(svg,"g",{"pointer-events":"none",transform:`translate(${me.x} ${me.y}) rotate(${me.yaw*180/Math.PI})`});el(g,"path",{d:"M0 0L26 -15A30 30 0 0 1 26 15Z",fill:"#f08a00","fill-opacity":.3});el(g,"circle",{r:4,fill:"#f08a00",stroke:"#fff","stroke-width":1.2})}
+  turnG()}
 let pd=null;
 // with a finger, a near miss still picks the closest thing
 const near=p=>{let b=null;for(const i of onFloor(vis())){const q=aabb(i),e=Math.hypot(Math.max(q.x0-p[0],0,p[0]-q.x1),Math.max(q.y0-p[1],0,p[1]-q.y1));if(e<7&&(!b||e<b.e))b={e,id:i.id}}return b};
 const pt=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return[p.x,p.y]};
-svg.onpointerdown=e=>{if(pd)return;const g=e.target.closest(".it"),q=e.pointerType==="touch"&&(!g||byId(+g.dataset.id).flat)?near(pt(e)):null;if(!g&&!q){select(null);return}const id=q?q.id:+g.dataset.id,i=byId(id),p=pt(e);pd={id,pid:e.pointerId,dx:i.x-p[0],dy:i.y-p[1],moved:false};svg.setPointerCapture(e.pointerId);select(id)};
-svg.onpointermove=e=>{if(!pd||pd.pid!==e.pointerId)return;const i=byId(pd.id),p=pt(e),x=p[0]+pd.dx,y=p[1]+pd.dy;if(!pd.moved){if(Math.hypot(x-i.x,y-i.y)<1)return;push();pd.moved=true}place(i,x,y,!e.altKey);render(false)};
-svg.onpointerup=svg.onpointercancel=e=>{if(pd&&pd.pid===e.pointerId){const m=pd.moved;pd=null;if(m)render()}};
+const bearing=(p,o)=>Math.atan2(p[1]-o[1],p[0]-o[0])*180/Math.PI;
+svg.onpointerdown=e=>{if(pd)return;if(e.target.closest(".turn")){const i=byId(sel),o=[i.x,i.y];pd={id:i.id,pid:e.pointerId,turn:true,o,r0:i.rot,a0:bearing(pt(e),o),flip:handle(i).flip,moved:false,under:document.elementsFromPoint(e.clientX,e.clientY).map(q=>q.closest(".it")).find(q=>q&&+q.dataset.id!==i.id)?.dataset.id};svg.setPointerCapture(e.pointerId);return}const g=e.target.closest(".it"),q=e.pointerType==="touch"&&(!g||byId(+g.dataset.id).flat)?near(pt(e)):null;if(!g&&!q){select(null);return}const id=q?q.id:+g.dataset.id,i=byId(id),p=pt(e);pd={id,pid:e.pointerId,dx:i.x-p[0],dy:i.y-p[1],moved:false,hold:i.shape==="gymmat"&&sel!==id};svg.setPointerCapture(e.pointerId);select(id)};
+svg.onpointermove=e=>{if(!pd||pd.pid!==e.pointerId)return;
+  if(pd.turn){const i=byId(pd.id),n=pd.r0+bearing(pt(e),pd.o)-pd.a0,a=((Math.round(e.altKey?n:Math.round(n/15)*15)%360)+360)%360;if(a===i.rot)return;if(!pd.moved){push();pd.moved=true}i.rot=a;place(i,pd.o[0],pd.o[1],false);render(false);return}
+  if(pd.hold)return;const i=byId(pd.id),p=pt(e),x=p[0]+pd.dx,y=p[1]+pd.dy;if(!pd.moved){if(Math.hypot(x-i.x,y-i.y)<1)return;push();pd.moved=true}place(i,x,y,!e.altKey);render(false)};
+svg.onpointerup=svg.onpointercancel=svg.onlostpointercapture=e=>{if(pd&&pd.pid===e.pointerId){const m=pd.moved,u=pd.under;pd=null;if(m)render();else if(u)select(+u)}};
 // ---------- 3D ----------
 const cv=$("#gl"),gl=cv.getContext("webgl",{antialias:true,preserveDrawingBuffer:true});
 cv.addEventListener("webglcontextlost",e=>e.preventDefault());cv.addEventListener("webglcontextrestored",()=>location.reload());
@@ -681,7 +697,7 @@ function saveRoom(){const was=new Map(spots(JSON.parse(base))),m={};for(const[k,
 function loadRoom(){settle();base=JSON.stringify(st);const m=rooms[VIEWS[cur][0]];if(!m||typeof m!=="object")return;for(const[k,i]of spots(st)){const q=m[k];if(Array.isArray(q)&&q.length===3&&q.every(num)){i.rot=q[2];place(i,q[0],q[1],false)}}}
 const dots=()=>[...$("#strip").children].forEach((b,j)=>b.classList.toggle("edited",!!rooms[VIEWS[j][0]]));
 function tools(msgs){if(!topv)return;const i=byId(sel),m=msgs||check(),t=$("#tmsg"),mine1=i&&m.find(q=>q[0].includes(i.name)),q=mine1||m[0];
-  t.classList.toggle("bad",!!q);t.textContent=q?q[0]+(m.length>1?` (and ${m.length-1} more)`:""):show==="empty"?"Nothing to move here. Pick another room below.":i?i.name:TOUCH?"Drag anything to move it. Tap to select.":"Drag anything to move it. Click to select.";
+  t.classList.toggle("bad",!!q);t.textContent=q?q[0]+(m.length>1?` (and ${m.length-1} more)`:""):show==="empty"?"Nothing to move here. Pick another room below.":i?i.name+". Drag the round handle to turn it.":TOUCH?"Drag anything to move it. Tap to select.":"Drag anything to move it. Click to select.";
   $("#trot").disabled=!i;$("#tundo").disabled=!undo.length;$("#treset").disabled=cur<0||!rooms[VIEWS[cur][0]]}
 function setTop(v){if(!walk||v===topv)return;topv=v;keys.clear();stick.x=stick.y=0;me.vx=me.vy=0;sel=null;document.body.classList.toggle("top",v);$("#sw").setAttribute("aria-checked",v);if(v&&locked())document.exitPointerLock();render();if(!v){aim();hint()}}
 $("#sw").onclick=()=>{setTop(!topv);$("#sw").blur()};
