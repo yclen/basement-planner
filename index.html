@@ -878,12 +878,12 @@ async function loadSocial(){const g=gen;try{const[d,l]=await Promise.all([list("
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&walk&&Date.now()-asOf>60000)loadSocial()});
 const liked=id=>{const d=designs.find(q=>q.id===id);return likes.filter(l=>l.room===id&&(!d||l.at>=d.at))},ranked=()=>[...designs].sort((a,b)=>liked(b.id).length-liked(a.id).length||b.at-a.at);
 // The most liked designs, your own, and the one on screen get a button in the bottom row. The rest are in the list.
-function mergeDesigns(){const p=$("#strip"),old=p.scrollWidth,left=p.scrollLeft,now=cur>=0?VIEWS[cur]:null,top=ranked(),code=now&&!now[3]&&now[1].startsWith("Shared: ")&&designs.find(d=>d.code===now[0]);if(code){now[3]=code;now[1]=code.title}
+function mergeDesigns(){const p=$("#strip"),left=p.scrollLeft,now=cur>=0?VIEWS[cur]:null,top=ranked(),code=now&&!now[3]&&now[1].startsWith("Shared: ")&&designs.find(d=>d.code===now[0]);if(code){now[3]=code;now[1]=code.title}
   if(now&&now[3]&&!designs.some(d=>d.id===now[3].id)){now[1]="Shared: "+(VIEWS.find(v=>v[0]===now[0].split("~")[0])||["","design"])[1];now[3]=null}
   const show=top.filter((d,i)=>i<5||d.uid===who.id||now&&now[3]&&now[3].id===d.id).map(d=>now&&now[3]&&now[3].id===d.id?now:designView(d));
-  const rest=VIEWS.filter(v=>!v[3]);VIEWS.splice(0,VIEWS.length,...show,...rest);if(now)cur=VIEWS.indexOf(now);row();const on=pills()[cur];p.scrollTo({left:!merged&&on?(now[3]||now[0]==="everything"?0:on.offsetLeft+on.offsetWidth/2-p.clientWidth/2):left<10?0:left+p.scrollWidth-old,behavior:"instant"});merged=true;arrows()}
+  const rest=VIEWS.filter(v=>!v[3]);VIEWS.splice(0,VIEWS.length,...rest,...show);if(now)cur=VIEWS.indexOf(now);row();const on=pills()[cur];p.scrollTo({left:!merged&&on?on.offsetLeft+on.offsetWidth/2-p.clientWidth/2:left,behavior:"instant"});merged=true;arrows()}
 function designView(d){const v=unpack(d.code);v[1]=d.title;v[3]=d;return v}
-function openDesign(id){const d=designs.find(q=>q.id===id);if(!d)return;let i=VIEWS.findIndex(v=>v[3]&&v[3].id===id);if(i<0){VIEWS.unshift(designView(d));if(cur>=0)cur++;row();i=0}view(i)}
+function openDesign(id){const d=designs.find(q=>q.id===id);if(!d)return;let i=VIEWS.findIndex(v=>v[3]&&v[3].id===id);if(i<0){i=VIEWS.push(designView(d))-1;row()}view(i)}
 const roomId=()=>{const v=VIEWS[cur];return!v?null:v[3]?v[3].id:v[0].includes("~")?null:v[0]};
 function social(){const id=online?roomId():null,v=VIEWS[cur],l=id?liked(id):[],mine1=l.some(q=>q.uid===who.id),names=[...(mine1?["you"]:[]),...l.filter(q=>q.uid!==who.id).map(q=>q.by)],d=v&&v[3];
   const b=$("#like");b.hidden=!id;b.setAttribute("aria-pressed",mine1);b.setAttribute("aria-label",(mine1?"Unlike":"Like")+" this room, "+l.length+(l.length===1?" like":" likes"));b.lastElementChild.textContent=l.length||"";
@@ -926,7 +926,7 @@ function strip(){if(!built){built=true;SETUPS.forEach((t,i)=>VIEWS.push([slug(t)
   for(const b of pills())b.setAttribute("aria-pressed","false")}
 let FIRST=[];
 function row(){const at=$("#strip").scrollLeft;$("#strip").replaceChildren(...VIEWS.map((v,i)=>{const b=btn(v[1],()=>view(i));b.className="v"+(FIRST.includes(v[0])&&i?" new":"");b.setAttribute("aria-pressed",i===cur);return b}));
-  if(online){const g=btn("Custom designs"+(designs.length?" ("+designs.length+")":""),gallery);$("#strip").prepend(g);pills()[0].classList.add("new")}
+  if(online){const g=btn("Custom designs"+(designs.length?" ("+designs.length+")":""),gallery);$("#strip").append(g);const n=VIEWS.findIndex(v=>v[3]);(n<0?g:pills()[n]).classList.add("new")}
   $("#strip").scrollTo({left:at,behavior:"instant"});  dots();arrows()}
 function view(i){i=(i+VIEWS.length)%VIEWS.length;cur=i;const keep=st;st=mine;const[n,s]=VIEWS[i][2]();st=n||keep;show=s;sel=null;undo=[];loadRoom();render();aim();
   pills().forEach((b,j)=>b.setAttribute("aria-pressed",j===i));const b=pills()[i],p=$("#strip");p.scrollTo({left:b.offsetLeft-(p.clientWidth-b.offsetWidth)/2,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});b.blur();
