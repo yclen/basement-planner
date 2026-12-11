@@ -261,11 +261,42 @@ drums(m,w,d,h,c){const D=(x,y,z,R,t)=>{m.tube([x,y,z],[x,y,z+t],R,c,{seg:28,s:.7
 amp(m,w,d,h){m.rbox(0,0,1,w,d-1,h,"#1b1c20",1,.15);m.box(1.2,d-1.1,2.5,w-1.2,d-.6,h-6,"#6c655a");m.box(1.2,d-1.1,h-5.4,w-1.2,d-.7,h-1.2,"#c9b57a",.5);for(let i=0;i<6;i++)m.tube([3+i*(w-6)/5,d-.8,h-3.3],[3+i*(w-6)/5,d,h-3.3],.7,K.blk,{s:.5});m.tube([w*.35,d/2,h+.8],[w*.65,d/2,h+.8],.5,K.blk)},
 guitar(m,w,d,h,c){const x=w/2;m.rot(0,9,[0,d*.5,0],()=>{const y=d*.45;m.ell(x,y,13,7.6,1.5,6.8,c,.8);m.ell(x,y,21.5,5.6,1.4,5,c,.8);m.ell(x,y+1.2,16,4,.7,5,"#f1efe8",.4,14);m.box(x-1,y+.8,17,x+1,y+2,h-7,"#5a3a22",.3);m.box(x-1.7,y+.4,h-7,x+1.7,y+1.7,h,"#26180f",.4);for(const z of[13,17.5])m.box(x-1.8,y+1.6,z,x+1.8,y+2.2,z+1.3,"#17181b",.5)});for(const a of[-1,1])m.tube([x,2,15],[x+a*6,d-1,0],.5,K.blk);m.tube([x,2,15],[x,0.5,0],.5,K.blk);for(const a of[-4,4])m.tube([x+a,2,6],[x+a,d*.75,5.4],.5,K.blk)},
 keys(m,w,d,h){for(const y of[2,d-2]){m.tube([8,y,0],[w-8,y,h-4],.7,K.blk);m.tube([w-8,y,0],[8,y,h-4],.7,K.blk)}m.rbox(0,0,h-4.5,w,d,h-1,"#17181b",.6,.4);m.box(3,d-6,h-1,w-3,d-.6,h-.3,"#f6f4ee",.4);const n=Math.floor((w-6)/.95);for(let i=0;i<n;i++)if([0,1,3,4,5].includes(i%7))m.box(3+i*.95+.65,d-6,h-.3,3+i*.95+1.2,d-2.6,h+.2,"#111215",.5);m.box(w*.4,1.5,h-1,w*.6,4.5,h-.8,"#7fd0ff",GLOW)},
-mic(m,w,d,h){const x=w/2,y=d/2;m.tube([x,y,0],[x,y,1],w*.45,K.blk,{seg:24});m.tube([x,y,1],[x,y,h-3],.45,"#8b9097",{s:.8});m.tube([x,y-1,h-4],[x,y+3,h-1.5],.7,K.blk,{r1:1});m.ell(x,y+3.8,h-1.2,1.5,1.5,1.4,"#9aa0a7",.9,12)}
+mic(m,w,d,h){const x=w/2,y=d/2;m.tube([x,y,0],[x,y,1],w*.45,K.blk,{seg:24});m.tube([x,y,1],[x,y,h-3],.45,"#8b9097",{s:.8});m.tube([x,y-1,h-4],[x,y+3,h-1.5],.7,K.blk,{r1:1});m.ell(x,y+3.8,h-1.2,1.5,1.5,1.4,"#9aa0a7",.9,12)},
+labbench(m,w,d,h,c,t){const z=h,B="#2b2e35",sv="#c4c8cd";m.rbox(0,0,h-1.8,w,d,h,"#c9a06a",.4,WOOD);for(const x of[1.6,w-1.6])for(const y of[1.6,d-1.6])m.box(x-1.2,y-1.2,0,x+1.2,y+1.2,h-1.7,B,.4);for(const y of[1.6,d-1.6])m.box(2,y-.7,h-4,w-2,y+.7,h-1.8,B,.4);
+ // low shelf at the back with storage bins
+ m.box(2,2,8,w-2,d*.45,9,"#a87c4d",WOOD);["#2f6fc4","#d98032","#2f7f86"].forEach((k,i)=>m.rbox(3.5+i*(w-7)/3,3,9,3+(i+1)*(w-7)/3,d*.42,18,k,.8,.4));
+ // raised shelf along the back edge
+ const R=z+13;m.box(1,1,R-.8,w-1,12,R,"#a87c4d",WOOD);for(const x of[1,w/2-.4,w-1.8])m.box(x,1,z,x+.8,12,R-.8,B,.3);
+ // small-parts drawers under it
+ for(let i=0;i<5;i++)for(let j=0;j<3;j++){const a=2.4+i*4.2,q=z+.4+j*3.8;m.box(a,2,q,a+3.9,11,q+3.5,"#3a3e47");m.box(a+.3,11,q+.3,a+3.6,11.3,q+3.2,["#c0392b","#d9a441","#3f8fd0","#4f9f5a","#b9c8d2"][(i+j*2)%5],.5);m.box(a+1.4,11.3,q+1.4,a+2.5,11.7,q+1.9,"#f1efe8")}
+ // bench power supply and wire spools
+ m.rbox(w*.54,3,z,w*.54+9,11.5,z+6.5,"#3d424c",.5,.3);m.box(w*.54+1,11.5,z+3.4,w*.54+5.4,11.7,z+5.6,"#0d1a12");for(const q of[0,1.3,2.6])m.box(w*.54+1.5+q,11.7,z+3.9,w*.54+2.3+q,11.8,z+5.2,"#ff5a3c",GLOW);["#d23b30","#17181b"].forEach((k,i)=>m.tube([w*.54+2+i*2.4,11.5,z+1.6],[w*.54+2+i*2.4,12.5,z+1.6],.5,k));m.tube([w*.54+7.2,11.5,z+4.4],[w*.54+7.2,12.2,z+4.4],.9,sv,{s:.8});
+ ["#d23b30","#f0c93a","#2f9e58","#2f6fc4"].forEach((k,i)=>{const x=w-10.5+i*2.3;m.tube([x,6,z+2.2],[x+1.6,6,z+2.2],1.5,k,{seg:18});for(const e of[0,1.6])m.tube([x+e-.1,6,z+2.2],[x+e+.1,6,z+2.2],2.1,"#e9e6dc",{seg:18})});
+ // oscilloscope on the raised shelf
+ m.rbox(4,2.5,R,18,9.5,R+8.5,"#d9dbdc",.8,.3);m.box(5,9.5,R+1.5,13.2,9.65,R+7.5,"#07160f",.6);for(let i=0;i<20;i++){const f=q=>R+4.5+Math.sin(q*.75)*2,a=5.3+i*.38;m.tube([a,9.75,f(i)],[a+.38,9.75,f(i+1)],.12,"#5dff9c",{seg:4,s:GLOW})}for(let i=0;i<3;i++)m.tube([15.6,9.5,R+2+i*2.2],[15.6,10.2,R+2+i*2.2],.7,B,{s:.5});
+ // a little rover on the raised shelf
+ {const x=w*.66,y=6.5;m.rbox(x-4.5,y-2.6,R+1.6,x+4.5,y+2.6,R+3.6,"#e2c52f",.6,.4);m.box(x-3,y-1.8,R+3.6,x+2,y+1.8,R+3.9,"#1f7a4a",.4);m.box(x-1.6,y-.8,R+3.9,x,y+.8,R+4.3,B,.5);for(const a of[-3,3])for(const b of[-3.6,2.5])m.tube([x+a,y+b,R+1.7],[x+a,y+b+1.1,R+1.7],1.7,"#17181b",{seg:18});m.tube([x+3,y,R+3.6],[x+3,y,R+5.6],.35,sv);m.rbox(x+2,y-1.5,R+5.5,x+4,y+1.5,R+7,"#f1efe8",.4,.4);for(const b of[-.7,.7])m.tube([x+4,y+b,R+6.2],[x+4.3,y+b,R+6.2],.45,"#17181b",{s:.8})}
+ m.tube([w-5,6.5,R],[w-5,6.5,R+4],1.9,"#4f8793",{r1:2.1});for(const[a,b,k]of[[-.8,.3,"#d23b30"],[.5,-.5,"#e2c52f"],[.8,.7,"#2f6fc4"]])m.tube([w-5+a,6.5+b,R+3],[w-5+a*2.2,6.5+b*2,R+8],.45,k);
+ // work mat
+ m.box(11,d*.52,z,w-12,d-1.5,z+.16,"#23675a");for(let i=1;i<6;i++)m.box(11+i*(w-23)/6-.06,d*.52,z+.1,11+i*(w-23)/6+.06,d-1.5,z+.19,"#3d8676");
+ // soldering station, iron in its stand, sponge
+ m.rbox(2,17,z,8.5,23,z+5,"#2f6fc4",.5,.3);m.box(2.8,23,z+2.6,6,23.15,z+4.2,"#0d1a12");m.box(3.2,23.15,z+3,5.4,23.25,z+3.8,"#ffb03a",GLOW);m.tube([7.2,23,z+2],[7.2,23.7,z+2],.7,B);m.box(2,26,z,9,33,z+.5,B,.4);for(let i=0;i<7;i++){const q=i*.62;m.tube([5.5,28+q,z+2.6+q*.45],[5.5,28.35+q,z+2.75+q*.45],1.15-.06*i,sv,{s:.9,seg:14})}m.tube([5.5,28,z+1],[5.5,28,z+2.6],.3,sv);m.tube([5.5,27,z+2.1],[5.5,31,z+4],.28,sv,{s:.9});m.tube([5.5,31,z+4],[5.5,36.5,z+6.5],.6,"#f0a92e",{r1:.75});m.path([[5.5,36.5,z+6.5],[3.2,38,z+4],[1.6,34,z+.5],[2,24,z+.5]],.22,B,{seg:6});m.box(2.6,30.8,z+.5,4.4,32.6,z+1.1,"#e2c52f");
+ // circuit boards
+ const pcb=(x,y,a,b,k,q=z+.2)=>{m.box(x,y,q,x+a,y+b,q+.2,k,.4);m.box(x+a*.3,y+b*.3,q+.2,x+a*.6,y+b*.65,q+.45,B,.5);for(let i=0;i<5;i++)m.box(x+.4+i*(a-.8)/5,y+b-.7,q+.2,x+.4+i*(a-.8)/5+.4,y+b-.3,q+.6,"#e0c15a",.8);m.box(x+a*.72,y+b*.2,q+.2,x+a*.9,y+b*.5,q+.7,sv,.7);m.tube([x+a*.15,y+b*.35,q+.2],[x+a*.15,y+b*.35,q+1],.3,"#2f6fc4")};
+ pcb(22,d-11,6.5,4.6,"#1f7a4a");pcb(14,d-9,4.2,3,"#1f4f9c");pcb(31,d-8,3.6,2.8,"#8f2430");
+ // motors: steppers with shafts, small gear motors
+ const stp=(x,y,q)=>{m.box(x,y,z+.16,x+3,y+3,z+.8,sv,.7);m.box(x+.1,y+.1,z+.8,x+2.9,y+2.9,z+2.6,"#17181b",.3);m.box(x,y,z+2.6,x+3,y+3,z+3.3,sv,.7);m.tube([x+1.5,y+1.5,z+3.3],[x+1.5,y+1.5,z+4.6],.25,sv,{s:.9});if(q){m.tube([x+1.5,y+1.5,z+4],[x+1.5,y+1.5,z+4.6],1.3,"#d9a441",{seg:10,s:.7})}};
+ stp(14,d*.55,1);stp(18.6,d*.58);for(const[x,y]of[[25,d*.57],[28.6,d*.6]]){m.tube([x,y,z+1],[x+2.6,y,z+1],.9,"#e2c52f");m.tube([x-1.4,y,z+1],[x,y,z+1],.8,sv,{s:.8});m.tube([x+2.6,y,z+1],[x+3.6,y,z+1],.2,sv,{s:.9})}
+ // robot arm
+ {const x=w-6,y=d*.56,o="#e8722c";m.tube([x,y,z],[x,y,z+1.6],4.2,B,{seg:24});m.tube([x,y,z+1.6],[x,y,z+4.6],2.6,o,{seg:20});const A=[x,y,z+6],E=[x-1.5,y-2,z+15],W=[x-8.5,y+3,z+18.5],G=[x-11.5,y+5.2,z+13.5];for(const q of[A,E,W])m.tube([q[0],q[1]-1.5,q[2]],[q[0],q[1]+1.5,q[2]],1.6,B,{seg:16,s:.5});m.tube(A,E,1.35,o,{seg:10,s:.5});m.tube(E,W,1.1,o,{seg:10,s:.5});m.tube(W,G,.8,"#d9dbdc",{seg:10,s:.5});for(const q of[-1,1])m.path([[G[0],G[1],G[2]],[G[0]+q*1.2,G[1]+.5,G[2]-1],[G[0]+q*.5,G[1]+.8,G[2]-2.8]],.3,B,{seg:6})}
+ // clamp lamp with a magnifier
+ m.tube([1.6,14,z],[1.6,14,z+3],.8,B);m.path([[1.6,14,z+3],[3,15,z+20],[13,d*.5,z+25],[19,d*.66,z+19]],.42,"#e9e6dc",{seg:8});m.tube([19,d*.66,z+18],[19,d*.66,z+19],3.6,"#e9e6dc",{seg:24});m.tube([19,d*.66,z+17.8],[19,d*.66,z+18],2.9,"#eaf6ff",{seg:24,s:GLOW})},
+labchair(m,w,d,h){const x=w/2,y=d*.46,c="#2f7f86",s=h*.5;for(let i=0;i<5;i++){const a=i*1.2566+.3,q=[x+Math.cos(a)*w*.45,y+Math.sin(a)*w*.44];m.tube([x,y,4],[...q,2.8],.9,K.blk,{r1:.6});m.ell(...q,1.3,1.2,1.2,1.3,K.blk,.5,10)}m.tube([x,y,3],[x,y,s-2],1,"#c4c8cd",{s:.8});m.rbox(x-9,y-8.5,s-2,x+9,y+8.5,s+1.5,c,1.6,.1);m.path([[x,y+6,s-1.5],[x,y+10.5,s+1],[x,y+11,s+9]],.8,K.blk);m.rbox(x-8,d-3.4,s+6,x+8,d-.6,h,c,1.4,.1)}
 };
 // Things you don't own yet, for the ideas: name, width, depth, height, color
 const FURN={couch:["Couch",84,34,32,C.dark],tv:["Big TV",66,17,60,C.black],rug:["Rug",96,66,.5,"#7d3f46"],coffee:["Coffee table",42,22,17,C.brown],beanbag:["Bean bag",32,32,26,"#d98032"],lamp:["Floor lamp",15,15,62,C.cream],plant:["Plant",20,20,46,"#4f8f42"],
  bed:["Queen bed",62,84,44,"#3f6b86"],nightstand:["Nightstand",18,16,42,C.brown],dresser:["Dresser",50,18,34,C.brown],pingpong:["Ping pong table",108,60,36,"#1d5c8c"],arcade:["Arcade machine",26,32,68,"#6b2fa3"],bigtable:["Project table",66,34,36,"#b58a5c"],barstool:["Shop stool",15,15,26,"#a87c4d"],
+ labbench:["Robotics bench",48,48,34,"#c9a06a"],labchair:["Lab chair",22,24,40,"#2f7f86"],
  drums:["Drum kit",66,52,50,"#a3202a"],amp:["Guitar amp",26,13,24,C.black],guitar:["Electric guitar",17,14,42,"#d9632b"],keys:["Keyboard",52,14,35,C.black],mic:["Microphone",12,12,60,C.grey]};
 // ---------- the room itself ----------
 function roomMesh(k){const m=Mesh(),{W,D,H}=st.room,T=total(),L=46,g="#a9cf1f";
@@ -331,6 +362,7 @@ const SW=36,GAP=36,RUN=120;
 const BASE=[[1,40,27],[2,14,55],[3,30,74],[4,6,98],[8,22,151],[12,138,10],[14,86,36],[15,100,60],[16,124,42],[17,122,14],[18,193,24],[19,158,22],[21,205,20],[31,20,172],[32,58,177],[33,104,176],[34,77,152]];
 // Ideas: put = [thing, x, y, rotation, changes]. Each one goes to the nearest open spot. Things you own keep their size.
 const IDEAS={
+ "Robot lab":{gym:"w",desk:"n",shelf:"s",put:[["labbench",118,24,0],["labchair",118,58,0],["bag",104,116,0]]},
  "Gym + couch":{gym:"w",desk:"n",shelf:"d",put:[["rug",168,82,0,{w:78,d:56}],["tv",175,9,0,{w:60,h:56}],["couch",164,140,0,{w:76}],["coffee",168,88,0,{w:36,d:20}],["lamp",116,146,0]]},
  "Movie den":{gym:"w",desk:"n",shelf:"d",nogym:true,put:[["rug",92,74,0,{w:108,d:72}],["tv",92,9,0,{name:"Huge TV",w:78,h:66}],["couch",92,128,0],["coffee",92,78,0],["beanbag",30,84,300],["beanbag",154,92,40,{color:"#2f7f86"}],["lamp",38,134,0],["plant",34,18,0]]},
  "Guest room":{gym:"w",desk:"n",shelf:"d",nogym:true,put:[["rug",74,80,0,{w:100,d:94,color:"#48606e"}],["bed",43,80,270],["nightstand",9,38,270],["nightstand",9,122,270],["dresser",92,10,0],["couch",128,142,0,{name:"Loveseat",w:62}],["plant",134,14,0],["lamp",84,148,0]]},
@@ -420,7 +452,7 @@ function essentials(o){const n=arrange(null),{W,D}=n.room,T=D+SW+n.room.S,taken=
   const wall=(s,i)=>({n:{rots:[0],area:[0,0,W,i.d]},s:{rots:[180],area:[0,D-i.d,W,D]},w:{rots:[270],area:[0,0,i.d,D]},d:{rots:[180],area:[0,T-i.d,W,T]}})[s];
   const room=[0,0,W,D],west=o.gym==="w",side=q=>west?q[0]:W-q[2],mid=q=>[(q[0]+q[2])/2,(q[1]+q[3])/2],far=(q,p)=>Math.abs(mid(q)[0]-p[0])+Math.abs(mid(q)[1]-p[1]);
   const one=s=>o.nogym&&GYM.includes(s)?undefined:n.items.find(i=>i.shape===s&&!i.tossed),main=west?0:180,trouble=[];
-  const add=(i,f)=>{if(!i)return;const ok=fit(i,f)||(f.gap||f.need?fit(i,{...f,gap:0,need:null}):false);if(!ok){left.push(i);trouble.push(i.name)}return ok};
+  const add=(i,f)=>{if(!i||taken.some(t=>t.i===i))return;const ok=fit(i,f)||(f.gap||f.need?fit(i,{...f,gap:0,need:null}):false);if(!ok){left.push(i);trouble.push(i.name)}return ok};
   const G=one("gym"),desk=one("desk"),chair=one("chair"),cart=one("cart");
   const bigGym=()=>add(G,{rots:[main],area:room,gap:4,cost:q=>side(q)*2+q[1]});
   // things fixed to a chosen wall go first, so the choice is always respected
