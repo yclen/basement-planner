@@ -885,7 +885,7 @@ function mergeDesigns(){const p=$("#strip"),left=p.scrollLeft,now=cur>=0?VIEWS[c
 function designView(d){const v=unpack(d.code);v[1]=d.title;v[3]=d;return v}
 function openDesign(id){const d=designs.find(q=>q.id===id);if(!d)return;let i=VIEWS.findIndex(v=>v[3]&&v[3].id===id);if(i<0){i=VIEWS.push(designView(d))-1;row()}view(i)}
 const roomId=()=>{const v=VIEWS[cur];return!v?null:v[3]?v[3].id:v[0].includes("~")?null:v[0]};
-function social(){const id=online?roomId():null,v=VIEWS[cur],l=id?liked(id):[],mine1=l.some(q=>q.uid===who.id),names=[...(mine1?["you"]:[]),...l.filter(q=>q.uid!==who.id).map(q=>q.by)],d=v&&v[3];
+function social(){const id=online?roomId():null,v=VIEWS[cur],l=id?liked(id):[],mine1=l.some(q=>q.uid===who.id),names=[...l.filter(q=>q.uid===who.id),...l.filter(q=>q.uid!==who.id)].map(q=>q.by),d=v&&v[3];
   const b=$("#like");b.hidden=!id;b.setAttribute("aria-pressed",mine1);b.setAttribute("aria-label",(mine1?"Unlike":"Like")+" this room, "+l.length+(l.length===1?" like":" likes"));b.lastElementChild.textContent=l.length||"";
   const n=names.length,t=n?"Liked by "+(n<3?names.join(" and "):names[0]+", "+names[1]+" and "+(n-2)+(n===3?" other":" others")):"",w=$("#who");w.textContent=[d?"Made by "+d.by:"",t].filter(Boolean).join(" · ");w.hidden=!id||!w.textContent;w.disabled=!n;
   for(const q of["#pub","#pub3"])$(q).hidden=!online||cur<0||!rooms[v[0]]}
