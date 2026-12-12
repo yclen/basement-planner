@@ -11,8 +11,12 @@
 <script type=module>
 // pick the graphics level, then start fetching its big parts side by side
 import packs from './src/packs.js';let saved=null;try{saved=localStorage.getItem('basement2-quality')}catch{}const q=new URLSearchParams(location.search);
-window.HIGH=q.has('low')?false:q.has('high')?true:saved?saved==='high':!matchMedia('(pointer:coarse)').matches;// if high graphics never finished loading last time (a phone can run out of memory), go back to light
-try{if(HIGH&&!q.has('high')&&sessionStorage.getItem('basement2-trying')&&matchMedia('(pointer:coarse)').matches){window.HIGH=false;localStorage.setItem('basement2-quality','light')}if(HIGH)sessionStorage.setItem('basement2-trying','1');else sessionStorage.removeItem('basement2-trying')}catch{}
-if(!HIGH)window.PACK=fetch('assets/models-light.bin?'+packs.light);
+const touch=matchMedia('(pointer:coarse)').matches;let want=saved||(touch?'light':'high');
+// if high graphics never finished loading on a phone last time (it can run out of memory), go back to light
+try{if(want==='high'&&touch&&sessionStorage.getItem('basement2-trying')){want='light';localStorage.setItem('basement2-quality','light')}}catch{}
+// Phones never get the computer version: their high graphics is a finer copy of the light one.
+const level=q.has('low')?'light':q.has('fine')?'fine':q.has('high')?'high':want==='light'?'light':touch?'fine':'high';window.HIGH=level==='high';window.FINE=level==='fine';
+try{if(level==='light')sessionStorage.removeItem('basement2-trying');else sessionStorage.setItem('basement2-trying','1')}catch{}
+if(!HIGH)window.PACK=fetch(`assets/models-${level}.bin?`+packs[level]);
 import('./src/main.js').catch(e=>{console.error(e);document.getElementById('load').textContent='Could not start the 3D view: '+(e.message||e)});
 </script></html>

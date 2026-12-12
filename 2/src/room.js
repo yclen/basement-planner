@@ -51,7 +51,7 @@ export function room(){const b=builder(),m={};
    for(let i=1;i<24;i++){const x=X1-i*R/2,y=V*.35+(X1-x)*sl;b.box(1.5,25,1.4,[x,y+14.5,z],cream)}}}
  // wall art. Pictures lean or hang a hair off the wall.
  const pic=(n,w,h,at,rot,fr,k)=>{b.group(at,rot,()=>{if(fr)b.rbox(w+fr*2,h+fr*2,.8,.2,[0,0,.4],k||black);b.plane(w,h,[0,0,fr?.83:.12],M.picture(photo(n),.5))})};
- pic('determination',25,26,[102.5,64,-5],null,0);pic('todo',16.6,23,[135,60,-5],[-2,0,0],1.2);pic('imagination',34,27,[169,63.5,-5],null,0);
+ pic('determination',25,26,[102.5,64,-5],null,0);/* leans on the ledge, in front of the clock */pic('todo',16.6,23,[135,58.72,-2.95],[-3.4,0,0],1.2);pic('imagination',34,27,[169,63.5,-5],null,0);
  for(const[n,x,w,h]of[['paint1',189,9,10],['paint2',200,9,8],['paint3',212,12,14]])b.group([x+w/2,LEDGE,-3.4],[-8,0,0],()=>{b.box(w,h,.7,[0,h/2,0],M.paper('#e6e2d6'));b.plane(w-.02,h-.02,[0,h/2,.37],M.picture(photo(n),.7))});
  pic('board',49.5,31,[W,54.5,77.5],[0,-90,0],1.1,M.wood('#a5683a',.5));pic('sunflower',15,20,[-5,61,126.5],[0,90,0],0);
  {const t=M.picture(photo('tapestry'),.95);t.side=THREE.DoubleSide;b.surface((u,v)=>[W-.6-.5*Math.abs(Math.sin(u*9+v*3))-.8*u*(1-v),34+44*v*(1-.42*u)+(v<1?0:0),135+34*u],t,40,30)}

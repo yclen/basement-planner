@@ -2,11 +2,11 @@
 import {W,D,T,X1} from './dims.js';
 import {makeBlocked} from './place.js';
 const $=s=>document.querySelector(s),q=new URLSearchParams(location.search),store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
-const hi=window.HIGH,marks={},mark=k=>marks[k]=Math.round(performance.now()),status=$('#load');$('#quality').textContent='Graphics: '+(hi?'high':'light');mark('start');
+const hi=window.HIGH,top=hi||window.FINE,marks={},mark=k=>marks[k]=Math.round(performance.now()),status=$('#load');$('#quality').textContent='Graphics: '+(top?'high':'light');mark('start');
 let dirty=true;const V=await(await import(hi?'./high.js':'./light.js')).start({canvas:$('#view'),shot:q.has('shot'),live:q.has('live'),mark,changed:()=>dirty=true,say:t=>status.textContent='Loading the basement… '+Math.round(t*100)+'%'});
 const{cam,R}=V,cv=R.domElement,blocked=makeBlocked(V.solids);
 // Sharpness. High: full when still, lower while moving. Light: one steady size that only drops if the phone can't keep up.
-const start=Math.min(devicePixelRatio||1,V.maxRatio),key='basement2-ratio';let ratio=V.still?1:Math.min(1,+store.get(key)||1),moving=false,moveScale=.85,times=[];
+const start=Math.min(devicePixelRatio||1,V.maxRatio),key='basement2-ratio'+(window.FINE?'-fine':'');let ratio=V.still?1:Math.min(1,+store.get(key)||1),moving=false,moveScale=.85,times=[];
 function size(){const w=innerWidth,h=innerHeight;V.resize(w,h,Math.max(Math.min(start,V.minRatio),start*(V.still?moving?moveScale:1:ratio)));cam.aspect=w/h;cam.fov=w<h?78:64;cam.updateProjectionMatrix();dirty=true}addEventListener('resize',size);size();
 function pace(ms){if(ms>250)return;times.push(ms);if(times.length<45)return;const s=times.sort((a,b)=>a-b),mid=s[22],slow=s[36];times=[];
  if(V.still){if(mid>29&&moveScale>V.minRatio){moveScale=Math.max(V.minRatio,moveScale-.1);size()}else if(slow<18&&moveScale<1){moveScale=Math.min(1,moveScale+.05);size()}}
@@ -28,7 +28,7 @@ for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{const p=pt
 cv.addEventListener('wheel',e=>{e.preventDefault();if(over)orb.d=Math.max(120,Math.min(520,orb.d*(1+e.deltaY*.001)));else cam.fov=Math.max(25,Math.min(80,cam.fov+e.deltaY*.02)),cam.updateProjectionMatrix();dirty=true},{passive:false});
 const setOver=v=>{over=v;for(const o of V.ceil)o.visible=!v;$('#over').textContent=over?'Walk inside':'See it from above';letGo();dirty=true};setOver(over);
 $('#over').onclick=()=>{setOver(!over);cv.focus()};
-$('#quality').onclick=()=>{store.set('basement2-quality',hi?'light':'high');const u=new URL(location);u.searchParams.delete('low');location.href=u};
+$('#quality').onclick=()=>{store.set('basement2-quality',top?'light':'high');const u=new URL(location);for(const k of['low','fine','high'])u.searchParams.delete(k);location.href=u};
 function aim(){const r=Math.PI/180;if(over){const a=orb.yaw*r,p=orb.pitch*r,far=orb.d*Math.max(1,1.25/cam.aspect);cam.position.set(W/2+Math.sin(a)*Math.cos(p)*far,20+Math.sin(p)*far,100+Math.cos(a)*Math.cos(p)*far);cam.lookAt(W/2,20,100)}else{cam.position.set(me.x,me.y,me.z);cam.rotation.set(me.pitch*r,me.yaw*r,0,'YXZ')}}
 /** Move by dt seconds. Returns true while anything is still moving. */
 function step(dt){if(over)return false;let on=false;

@@ -23,7 +23,7 @@ function relief(m){const a=m.map.image,b=m.bumpMap.image,w=a.width,h=a.height,c=
 function cutout(t){const s=t.image,c=document.createElement('canvas');c.width=s.width;c.height=s.height;const x=c.getContext('2d');x.drawImage(s,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){d.data[i+3]=d.data[i+1];d.data[i]=d.data[i+1]=d.data[i+2]=255}x.putImageData(d,0,0);const o=t.clone();o.source=new THREE.Source(c);o.colorSpace=THREE.SRGBColorSpace;return o}
 
 /** groups: [{name,group (placed in the world),ceil,error,edge}] */
-export async function packLite(groups,{rays=48,say=()=>{},solids=[]}={}){
+export async function packLite(groups,{rays=48,say=()=>{},solids=[],dots=16,biggest=1000}={}){
  await MS.ready;await ME.ready;const parts=[],texs=[],texId=new Map,swaps=new Map;let before=0;
  const tid=t=>{if(!texId.has(t)){texId.set(t,texs.length);texs.push(t)}return texId.get(t)};
  // 1. sort every mesh into a few simple kinds, joining all that can share one draw. Neighbors are joined too.
@@ -33,11 +33,11 @@ export async function packLite(groups,{rays=48,say=()=>{},solids=[]}={}){
    all.push({g,e,m,map,flat,floor,one})})}
  all.sort((a,b)=>a.g.zone<b.g.zone?-1:a.g.zone>b.g.zone?1:0);
 // A picture never needs more than about 16 dots per real inch on a phone. This is what keeps memory low.
- const sharp=(t,im)=>{let need=0;for(const{e,flat}of all.filter(q=>q.map===t)){const P=e.geometry.attributes.position,U=e.geometry.attributes.uv,I=e.geometry.index.array,a=new THREE.Vector3,b=new THREE.Vector3,u=new THREE.Vector2,v=new THREE.Vector2;let len=0,dots=0;for(let i=0;i<I.length;i+=3*Math.ceil(I.length/6000)){a.fromBufferAttribute(P,I[i]);u.fromBufferAttribute(U,I[i]).applyMatrix3(flat.matrix);for(const j of[1,2]){b.fromBufferAttribute(P,I[i+j]);v.fromBufferAttribute(U,I[i+j]).applyMatrix3(flat.matrix);len+=a.distanceTo(b);dots+=Math.hypot((v.x-u.x)*im.width,(v.y-u.y)*im.height)}}if(dots)need=Math.max(need,16*len/dots)}return Math.max(need||1,48/Math.max(im.width,im.height))};
+ const want=dots,sharp=(t,im)=>{let need=0;for(const{e,flat}of all.filter(q=>q.map===t)){const P=e.geometry.attributes.position,U=e.geometry.attributes.uv,I=e.geometry.index.array,a=new THREE.Vector3,b=new THREE.Vector3,u=new THREE.Vector2,v=new THREE.Vector2;let len=0,dots=0;for(let i=0;i<I.length;i+=3*Math.ceil(I.length/6000)){a.fromBufferAttribute(P,I[i]);u.fromBufferAttribute(U,I[i]).applyMatrix3(flat.matrix);for(const j of[1,2]){b.fromBufferAttribute(P,I[i+j]);v.fromBufferAttribute(U,I[i+j]).applyMatrix3(flat.matrix);len+=a.distanceTo(b);dots+=Math.hypot((v.x-u.x)*im.width,(v.y-u.y)*im.height)}}if(dots)need=Math.max(need,want*len/dots)}return Math.max(need||1,48/Math.max(im.width,im.height))};
  // pictures that don't repeat go together on big sheets
  const repeats=new Set(all.filter(q=>q.map&&!q.one).map(q=>q.map)),spot=new Map;const sheets=[];{const A=2048,G=6;let c,x=0,y=0,row=0,sheet;const open=()=>{const k=document.createElement('canvas');k.width=k.height=A;c=k.getContext('2d');sheet=new THREE.CanvasTexture(k);sheet.colorSpace=THREE.SRGBColorSpace;sheet.userData.sheet=true;sheets.push(sheet);x=y=row=0};open();
   const pics=[],seen=new Set;for(const q of all)if(q.one&&!repeats.has(q.map)&&!seen.has(q.map)){seen.add(q.map);pics.push(q.map)}
-  for(const t of pics){const im=t.image;const k=Math.min(1,1000/Math.max(im.width,im.height),sharp(t,im));const w=Math.max(2,Math.round(im.width*k)),h=Math.max(2,Math.round(im.height*k));if(x+w+G*2>A){x=0;y+=row;row=0}if(y+h+G*2>A)open();
+  for(const t of pics){const im=t.image;const k=Math.min(1,biggest/Math.max(im.width,im.height),sharp(t,im));const w=Math.max(2,Math.round(im.width*k)),h=Math.max(2,Math.round(im.height*k));if(x+w+G*2>A){x=0;y+=row;row=0}if(y+h+G*2>A)open();
    c.save();c.translate(x+G,y+G);if(!t.flipY){c.translate(0,h);c.scale(1,-1)}for(const[a,b]of[[-G,-G],[G,G],[-G,G],[G,-G],[0,-G],[0,G],[-G,0],[G,0]]){c.save();c.beginPath();c.rect(a<0?-G:a>0?w:0,b<0?-G:b>0?h:0,a?G:w,b?G:h);c.clip();c.drawImage(im,a,b,w,h);c.restore()}c.clearRect(0,0,w,h);c.drawImage(im,0,0,w,h);c.restore();
    spot.set(t,{sheet,x:(x+G)/A,y:(y+G)/A,w:w/A,h:h/A,avg:average(t)});x+=w+G*2;row=Math.max(row,h+G*2)}}
  for(const zone of new Set(all.map(q=>q.g.zone))){say('Simplifying '+zone);await wait();const by=new Map;

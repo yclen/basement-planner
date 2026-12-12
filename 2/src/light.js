@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {MeshoptDecoder as MD} from 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.25.0/meshopt_decoder.module.js';
 import {reflector} from './glass.js';
 import packs from './packs.js';
+const fine=!!window.FINE,SIZE=fine?packs.fine:packs.light;// fine: more detail and sharper pictures, for high graphics on phones
 const GLOW='12.',LMAX='10.';
 const VERT=`attribute vec4 turn;attribute vec4 tint;attribute vec4 lit;varying vec3 vN;varying vec3 vP;varying vec4 vC;varying vec4 vL;varying float vR;
 #ifdef MAP
@@ -84,16 +85,16 @@ gl_FragColor=vec4(o/max(w,.001),1.);}`}),q=new THREE.Mesh(new THREE.PlaneGeometr
 export async function start({canvas,say,mark,shot}){
  const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,stencil:false,powerPreference:'high-performance'});R.toneMapping=THREE.AgXToneMapping;R.toneMappingExposure=1.7;R.sortObjects=true;
  const S=new THREE.Scene,cam=new THREE.PerspectiveCamera(68,1,2,900);S.background=new THREE.Color('#0b0a09');S.matrixAutoUpdate=false;
- const a=await(window.PACK||fetch(new URL('../assets/models-light.bin?'+packs.light,import.meta.url)));if(!a.ok)throw Error('the models did not load');let got=0;
- const buf=await new Response(a.body.pipeThrough(new TransformStream({transform(c,q){got+=c.byteLength;say(Math.min(1,got/packs.light)*.8);q.enqueue(c)}})).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();mark('download');
+ const a=await(window.PACK||fetch(new URL(`../assets/models-${fine?'fine':'light'}.bin?`+SIZE,import.meta.url)));if(!a.ok)throw Error('the models did not load');let got=0;
+ const buf=await new Response(a.body.pipeThrough(new TransformStream({transform(c,q){got+=c.byteLength;say(Math.min(1,got/SIZE)*.8);q.enqueue(c)}})).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();mark('download');
  const hl=new Uint32Array(buf,0,1)[0],head=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),B=4+hl,by=([o,n])=>new Uint8Array(buf,B+o,n);
- const pic=async(b,srgb,wrap)=>{const t=new THREE.Texture(await createImageBitmap(new Blob([by(b)],{type:'image/webp'}),{premultiplyAlpha:'none',colorSpaceConversion:'none'}));t.flipY=false;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;if(wrap)[t.wrapS,t.wrapT]=wrap;t.anisotropy=srgb?4:1;t.generateMipmaps=srgb;if(!srgb)t.minFilter=THREE.LinearFilter;t.needsUpdate=true;return t};
+ const pic=async(b,srgb,wrap)=>{const t=new THREE.Texture(await createImageBitmap(new Blob([by(b)],{type:'image/webp'}),{premultiplyAlpha:'none',colorSpaceConversion:'none'}));t.flipY=false;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;if(wrap)[t.wrapS,t.wrapT]=wrap;t.anisotropy=srgb?fine?8:4:1;t.generateMipmaps=srgb;if(!srgb)t.minFilter=THREE.LinearFilter;t.onUpdate=()=>{t.onUpdate=null;t.image.close()};/* the graphics card has its own copy now */t.needsUpdate=true;return t};
  const[tex,floorLight]=await Promise.all([Promise.all(head.tex.map(t=>pic(t.b,!t.lin,t.w))),pic(head.floorLight,false),MD.ready]);mark('pictures');
  const env={value:null},envOn={value:0},mats=new Map,ceil=[],mirrors=[];
  const material=p=>{const key=[p.map,p.glow,p.clear,p.cut,p.mirror,p.two,p.decal,p.floor].join();if(mats.has(key))return mats.get(key);
   const defines={BOX:head.box.map(v=>v.toFixed(1)).join()},uniforms={env,envOn};if(p.map>=0){defines.MAP='';uniforms.map={value:tex[p.map]};uniforms.range={value:new THREE.Vector4(...head.tex[p.map].r)}}if(p.glow)defines.GLOWS='';if(p.cut)defines.CUT=p.cut.toFixed(3);if(p.clear)defines.CLEAR='';if(p.decal)defines.DECAL='';else if(!p.floor&&!p.ceil&&(p.glow||p.sheet))defines.LAYER='';if(p.floor){defines.FLOOR='';uniforms.floorLight={value:floorLight}}if(p.mirror)defines.MIRROR='';
   const m=new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,defines,uniforms,transparent:p.clear,depthWrite:!p.clear||p.cut>0,side:p.two?THREE.DoubleSide:THREE.FrontSide});m.forceSinglePass=true;
-  if(p.mirror){const{on,map,mtx}=reflector(m,{w:320,h:640,samples:0,every:2});uniforms.reflOn=on;uniforms.reflMap=map;uniforms.reflMtx=mtx;mirrors.push(m)}mats.set(key,m);return m};
+  if(p.mirror){const{on,map,mtx}=reflector(m,{w:fine?512:320,h:fine?1024:640,samples:0,every:2});uniforms.reflOn=on;uniforms.reflMap=map;uniforms.reflMtx=mtx;mirrors.push(m)}mats.set(key,m);return m};
  let t0=performance.now(),done=0;
  for(const p of head.parts){const n=p.n,get=(src,size,T)=>{const u=new Uint8Array(n*size);MD.decodeVertexBuffer(u,n,size,by(src));return new T(u.buffer)},g=new THREE.BufferGeometry;
   g.setAttribute('position',new THREE.BufferAttribute(get(p.p,8,Int16Array),4,true));
@@ -107,4 +108,4 @@ export async function start({canvas,say,mark,shot}){
   done++;if(!shot&&performance.now()-t0>60){say(.85+done/head.parts.length*.1);await new Promise(r=>setTimeout(r));t0=performance.now()}}
  mark('models');const cube=new THREE.WebGLCubeRenderTarget(128,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}),flat=new THREE.WebGLRenderTarget(1024,128,{type:THREE.HalfFloatType,depthBuffer:false}),blank=new THREE.DataTexture(new Uint8Array(4),1,1),eye=new THREE.CubeCamera(2,900,cube);blank.needsUpdate=true;env.value=blank;
  if(!shot)await R.compileAsync(S,cam);mark('shaders');eye.position.set(125,50,85);S.add(eye);eye.update(R,S);S.remove(eye);blur(R,cube,flat);cube.dispose();env.value=flat.texture;envOn.value=1.1;mark('light');
- return{R,S,cam,ceil,solids:head.solids,maxRatio:1.75,minRatio:.8,still:false,resize(w,h,ratio){R.setPixelRatio(ratio);R.setSize(w,h,false)},render(last){for(const m of mirrors)m.userData.fresh=last;R.render(S,cam)}}}
+ return{R,S,cam,ceil,solids:head.solids,maxRatio:fine?2.5:1.75,minRatio:.8,still:false,resize(w,h,ratio){R.setPixelRatio(ratio);R.setSize(w,h,false)},render(last){for(const m of mirrors)m.userData.fresh=last;R.render(S,cam)}}}
