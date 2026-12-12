@@ -1,0 +1,2 @@
+// Objects that have a finished detailed model in objects/
+export default ["bag", "barbell", "bench", "bins", "blankets", "broomtote", "cabinet", "cart", "carton", "chair", "cleartote", "crate", "dehum", "desk", "dumbbells", "floorstuff", "gym", "hangcords", "heater", "leancard", "ledgenorth", "ledgewest", "mirror", "ottoman", "parts", "pilebench", "pileprinter", "plates", "printers", "rack", "rower", "scooter", "seat", "stool", "target", "tower", "trash", "treadmill", "wallclip", "walltools", "wire", "wirecart", "workbench"];

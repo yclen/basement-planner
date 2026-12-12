@@ -1,5 +1,7 @@
 # Basement planner
 
+**New: [Basement Planner 2](https://yclen.github.io/basement-planner/2/)**, a much more detailed version to walk around in. It lives in the `2` folder.
+
 A 3D model of a basement you can walk around in, with different ways to arrange it.
 
 Open the page and it starts in the walkthrough:

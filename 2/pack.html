@@ -1,0 +1,15 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>Save models</title><body style="font:16px system-ui;margin:2em"><p id=t>Saving models…</p>
+<script type=importmap>{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type=module>
+// /pack.html saves the models for high graphics. /pack.html?light makes the light version (phones): simpler models with traced light.
+import * as THREE from 'three';import{setDetail}from'./src/kit.js';import{build}from'./src/objects.js';import{list}from'./src/list.js';import{pack,LIVE,boxKey}from'./src/pack.js';
+const q=new URLSearchParams(location.search),low=q.has('light'),T=document.querySelector('#t'),say=t=>T.textContent=t;setDetail(low?.5:1);const t0=performance.now();
+try{const items=[];for(const i of list){const key=i.file||i.shape;if(!low&&LIVE.includes(key))continue;items.push({key,i,box:boxKey(i),group:await build(i)});say(`${items.length} built`);await new Promise(r=>setTimeout(r))}
+let out;if(low){const{packLite}=await import('./src/litepack.js'),{room}=await import('./src/room.js'),{isSolid}=await import('./src/place.js');
+ const shell=room(),ceil=shell.userData.ceil;shell.remove(ceil);const groups=[{name:'room',group:shell,floor:true,error:.08,edge:4.5},{name:'ceiling',group:ceil,ceil:true,error:.12,edge:9}];
+ for(const{key,i,group}of items){const o=new THREE.Group();o.add(group);o.position.set(i.x,i.z||0,i.y);o.rotation.y=-(i.rot||0)*Math.PI/180;groups.push({name:key,group:o,error:+(q.get('error')||.05),edge:6})}
+ out=await packLite(groups,{rays:+(q.get('rays')||48),say,solids:items.map(x=>x.i).filter(isSolid).map(({x,y,w,d,rot=0})=>({x,y,w,d,rot}))})}
+else out=await pack(items);
+const{raw,blob,note=''}=out,r=await fetch('/save/'+(low?'light':'high'),{method:'POST',body:blob});if(!r.ok)throw Error(r.status);
+say(`Saved ${items.length} models: ${(raw/1e6).toFixed(1)} MB, ${(blob.size/1e6).toFixed(1)} MB compressed, ${Math.round((performance.now()-t0)/1000)} s. ${note}`);document.title='done'}catch(e){say('ERROR '+e.stack);document.title='error'}
+</script></html>
