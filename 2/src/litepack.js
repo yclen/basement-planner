@@ -23,7 +23,7 @@ function relief(m){const a=m.map.image,b=m.bumpMap.image,w=a.width,h=a.height,c=
 function cutout(t){const s=t.image,c=document.createElement('canvas');c.width=s.width;c.height=s.height;const x=c.getContext('2d');x.drawImage(s,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){d.data[i+3]=d.data[i+1];d.data[i]=d.data[i+1]=d.data[i+2]=255}x.putImageData(d,0,0);const o=t.clone();o.source=new THREE.Source(c);o.colorSpace=THREE.SRGBColorSpace;return o}
 
 /** groups: [{name,group (placed in the world),ceil,error,edge}] */
-export async function packLite(groups,{rays=48,say=()=>{},solids=[],dots=16,biggest=1000}={}){
+export async function packLite(groups,{rays=48,say=()=>{},dots=16,biggest=1000}={}){
  await MS.ready;await ME.ready;const parts=[],texs=[],texId=new Map,swaps=new Map;let before=0;
  const tid=t=>{if(!texId.has(t)){texId.set(t,texs.length);texs.push(t)}return texId.get(t)};
  // 1. sort every mesh into a few simple kinds, joining all that can share one draw. Neighbors are joined too.
@@ -77,7 +77,7 @@ export async function packLite(groups,{rays=48,say=()=>{},solids=[],dots=16,bigg
  // thin out again: points are only worth keeping where shape, picture or light changes
  say('Thinning out');await wait();tris=0;for(const o of parts){if(o.L===undefined&&!o.floor&&!o.glow&&!o.mirror)spread(pts.find(p=>p.o===o));if(o.L&&o.i.length>60){const n=o.v.length/st,pos=new Float32Array(n*3),at=new Float32Array(n*11);for(let i=0;i<n;i++){for(let k=0;k<3;k++){pos[i*3+k]=o.v[i*st+k];at[i*11+k]=o.v[i*st+3+k];at[i*11+5+k]=o.v[i*st+8+k];at[i*11+8+k]=Math.sqrt(o.L[i*3+k])}at[i*11+3]=o.v[i*st+6];at[i*11+4]=o.v[i*st+7]}const w=o.map>=0?texs[o.map].userData.sheet?60:6:0,l=o.ceil?.35:.6;o.i=MS.simplifyWithAttributes(o.i,pos,3,at,11,[.06,.06,.06,w,w,.25,.25,.25,l,l,l],null,0,o.error*1.7,['ErrorAbsolute'])[0]}tris+=o.i.length/3}
  // 3. write it all out
- say('Saving');await wait();const blobs=[],head={box:[W,H+9,T],solids,tex:[],parts:[]};let off=0;const put=b=>{const r=[off,b.byteLength];blobs.push(b);off+=b.byteLength;const p=(4-off%4)%4;if(p){blobs.push(new Uint8Array(p));off+=p}return r};
+ say('Saving');await wait();const blobs=[],head={box:[W,H+9,T],tex:[],parts:[]};let off=0;const put=b=>{const r=[off,b.byteLength];blobs.push(b);off+=b.byteLength;const p=(4-off%4)%4;if(p){blobs.push(new Uint8Array(p));off+=p}return r};
  const webp=async(c,q)=>new Uint8Array(await(await new Promise(r=>c.toBlob(r,'image/webp',q))).arrayBuffer());
  const range=texs.map(()=>[1e9,1e9,-1e9,-1e9]);for(const o of parts)if(o.map>=0){const r=range[o.map];for(let i=0;i<o.v.length;i+=st){r[0]=Math.min(r[0],o.v[i+6]);r[1]=Math.min(r[1],o.v[i+7]);r[2]=Math.max(r[2],o.v[i+6]);r[3]=Math.max(r[3],o.v[i+7])}}
  for(let i=0;i<texs.length;i++){const t=texs[i],im=t.image,big=parts.some(o=>o.map===i&&o.floor)?1024:Math.max(im.width,im.height),k=Math.min(1,big/Math.max(im.width,im.height),t.userData.sheet||parts.some(o=>o.map===i&&o.floor)?1:Math.max(.25,sharp(t,im))),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);

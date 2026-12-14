@@ -9,7 +9,6 @@ import {SMAAPass} from 'three/addons/postprocessing/SMAAPass.js';
 import {room,lights} from './room.js';
 import {build} from './objects.js';
 import {list} from './list.js';
-import {isSolid} from './place.js';
 import {open as openPack} from './pack.js';
 import packs from './packs.js';
 /** live: build every model from its code instead of using the saved ones. */
@@ -23,4 +22,4 @@ export async function start({canvas,say,mark,shot,live,changed}){
  R.setRenderTarget(warm);if(!shot)await R.compileAsync(S,cam);R.setRenderTarget(null);mark('shaders');R.shadowMap.needsUpdate=true;{const p=new THREE.PMREMGenerator(R);S.environment=p.fromScene(S,0,1,900,{size,position:new THREE.Vector3(125,50,85)}).texture;S.environmentIntensity=1.1;p.dispose()}mark('light');
  addEventListener('tex',changed);
  const comp=new EffectComposer(R,new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType}));comp.addPass(new RenderPass(S,cam));const ao=new GTAOPass(S,cam,1,1);ao.updateGtaoMaterial({radius:9,distanceExponent:1.4,thickness:6,scale:1.25,samples:12,screenSpaceRadius:false});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:5,rings:2,samples:12});comp.addPass(ao);comp.addPass(new UnrealBloomPass(new THREE.Vector2(1,1),.16,.5,1.6));comp.addPass(new OutputPass);comp.addPass(new SMAAPass);
- return{R,S,cam,things,comp,ceil:[shell.userData.ceil],solids:list.filter(isSolid),maxRatio:1.5,minRatio:.5,still:true,resize(w,h,ratio){R.setPixelRatio(ratio);R.setSize(w,h,false);comp.setPixelRatio(ratio);comp.setSize(w,h)},render(){comp.render()}}}
+ return{R,S,cam,things,comp,ceil:[shell.userData.ceil],maxRatio:1.5,minRatio:.5,still:true,resize(w,h,ratio){R.setPixelRatio(ratio);R.setSize(w,h,false);comp.setPixelRatio(ratio);comp.setSize(w,h)},render(){comp.render()}}}

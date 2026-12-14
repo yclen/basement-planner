@@ -1,11 +1,10 @@
 // Walking, looking and buttons. The picture itself comes from light.js (phones) or high.js (computers).
 import {W,D,T,X1} from './dims.js';
-import {makeBlocked} from './place.js';
 const WALK='Click to start. Move the mouse to look, W A S D to walk, Shift to run. Esc gives your mouse back.',touch=matchMedia('(pointer:coarse)').matches;
 const $=s=>document.querySelector(s),q=new URLSearchParams(location.search),store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const hi=window.HIGH,top=hi||window.FINE,marks={},mark=k=>marks[k]=Math.round(performance.now()),status=$('#load');$('#quality').textContent='Graphics: '+(top?'high':'light');mark('start');
 let dirty=true;const V=await(await import(hi?'./high.js':'./light.js')).start({canvas:$('#view'),shot:q.has('shot'),live:q.has('live'),mark,changed:()=>dirty=true,say:t=>status.textContent='Loading the basement… '+Math.round(t*100)+'%'});
-const{cam,R}=V,cv=R.domElement,blocked=makeBlocked(V.solids);
+const{cam,R}=V,cv=R.domElement;
 // Sharpness. High: full when still, lower while moving. Light: one steady size that only drops if the phone can't keep up.
 const start=Math.min(devicePixelRatio||1,V.maxRatio),key='basement2-ratio'+(window.FINE?'-fine':'');let ratio=V.still?1:Math.min(1,+store.get(key)||1),moving=false,moveScale=.85,times=[];
 function size(){const w=innerWidth,h=innerHeight;V.resize(w,h,Math.max(Math.min(start,V.minRatio),start*(V.still?moving?moveScale:1:ratio)));cam.aspect=w/h;cam.fov=w<h?78:64;cam.updateProjectionMatrix();dirty=true}addEventListener('resize',size);size();
@@ -39,7 +38,7 @@ function aim(){const r=Math.PI/180;if(over){const a=orb.yaw*r,p=orb.pitch*r,far=
 /** Move by dt seconds. Returns true while anything is still moving. */
 function step(dt){if(over)return false;let on=false;
  const k=n=>keys.has(n)?1:0,f=k('f')-k('b')-stick.y,s=k('r')-k('l')+stick.x,a=me.yaw*Math.PI/180,l=Math.max(1,Math.hypot(f,s)),v=(run?125:66)/l,wx=(-Math.sin(a)*f+Math.cos(a)*s)*v,wz=(-Math.cos(a)*f-Math.sin(a)*s)*v,ease=1-Math.exp(-dt*11);
- speed.x+=(wx-speed.x)*ease;speed.z+=(wz-speed.z)*ease;if(Math.hypot(speed.x,speed.z)>.4||f||s){const dx=speed.x*dt,dz=speed.z*dt,stuck=blocked(me.x,me.z);if(stuck||!blocked(me.x+dx,me.z))me.x+=dx;else speed.x=0;if(stuck||!blocked(me.x,me.z+dz))me.z+=dz;else speed.z=0;me.x=Math.max(7,Math.min(W-7,me.x));me.z=Math.max(7,Math.min(T-7,me.z));on=true}else speed.x=speed.z=0;
+ speed.x+=(wx-speed.x)*ease;speed.z+=(wz-speed.z)*ease;if(Math.hypot(speed.x,speed.z)>.4||f||s){/* you walk through things; only the outer walls stop you */me.x+=speed.x*dt;me.z+=speed.z*dt;me.x=Math.max(7,Math.min(W-7,me.x));me.z=Math.max(7,Math.min(T-7,me.z));on=true}else speed.x=speed.z=0;
  const y=aimAt.yaw-me.yaw,p=aimAt.pitch-me.pitch,q=1-Math.exp(-dt*30);if(Math.abs(y)+Math.abs(p)>.02){me.yaw+=y*q;me.pitch+=p*q;on=true}else{me.yaw=aimAt.yaw;me.pitch=aimAt.pitch}return on}
 // Draws only when something changed, so a phone that is lying still uses no battery.
 let last=0,lastMove=0,settled=true;function frame(t){requestAnimationFrame(frame);const gap=t-last,dt=Math.min(.05,gap/1000);last=t;if(step(dt))dirty=true;
@@ -48,4 +47,4 @@ let last=0,lastMove=0,settled=true;function frame(t){requestAnimationFrame(frame
 const loaded=Math.round(performance.now());document.body.classList.add('ready');setTimeout(()=>{try{sessionStorage.removeItem('basement2-trying')}catch{}},4000);if(q.has('shot'))document.body.classList.add('shot');requestAnimationFrame(frame);
 // average milliseconds per frame, waiting for the graphics card to really finish; cpu = the part the processor needs
 const bench=(n=20)=>{const gl=R.getContext(),px=new Uint8Array(4);let cpu=0;const draw=()=>{const t=performance.now();aim();V.render(false);cpu+=performance.now()-t;R.setRenderTarget(null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)};draw();draw();cpu=0;const t=performance.now();for(let i=0;i<n;i++)draw();return{ms:Math.round((performance.now()-t)/n*100)/100,cpu:Math.round(cpu/n*100)/100}};
-window.B={loaded,marks,blocked,bench,step,me,aimAt,orb,V,...V,size,setOver,state:()=>({moving,moveScale,ratio,size:[cv.width,cv.height]}),redraw:()=>dirty=true,info:()=>({...R.info.render,...R.info.memory,programs:R.info.programs.length}),view:(x,y,z,yaw,pitch)=>{Object.assign(me,{x,y,z,yaw,pitch});Object.assign(aimAt,{yaw,pitch});dirty=true}};
+window.B={loaded,marks,bench,step,me,aimAt,orb,V,...V,size,setOver,state:()=>({moving,moveScale,ratio,size:[cv.width,cv.height]}),redraw:()=>dirty=true,info:()=>({...R.info.render,...R.info.memory,programs:R.info.programs.length}),view:(x,y,z,yaw,pitch)=>{Object.assign(me,{x,y,z,yaw,pitch});Object.assign(aimAt,{yaw,pitch});dirty=true}};

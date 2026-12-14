@@ -5,10 +5,10 @@
 import * as THREE from 'three';import{setDetail}from'./src/kit.js';import{build}from'./src/objects.js';import{list}from'./src/list.js';import{pack,LIVE,boxKey}from'./src/pack.js';
 const q=new URLSearchParams(location.search),fine=q.has('fine'),low=fine||q.has('light'),T=document.querySelector('#t'),say=t=>T.textContent=t;setDetail(low&&!fine?.5:1);const t0=performance.now();
 try{const items=[];for(const i of list){const key=i.file||i.shape;if(!low&&LIVE.includes(key))continue;items.push({key,i,box:boxKey(i),group:await build(i)});say(`${items.length} built`);await new Promise(r=>setTimeout(r))}
-let out;if(low){const{packLite}=await import('./src/litepack.js'),{room}=await import('./src/room.js'),{isSolid}=await import('./src/place.js');
+let out;if(low){const{packLite}=await import('./src/litepack.js'),{room}=await import('./src/room.js');
  const shell=room(),ceil=shell.userData.ceil;shell.remove(ceil);const groups=[{name:'room',group:shell,floor:true,error:fine?.04:.08,edge:fine?3.5:4.5},{name:'ceiling',group:ceil,ceil:true,error:.12,edge:9}];
  for(const{key,i,group}of items){const o=new THREE.Group();o.add(group);o.position.set(i.x,i.z||0,i.y);o.rotation.y=-(i.rot||0)*Math.PI/180;groups.push({name:key,group:o,error:+(q.get('error')||(fine?.03:.05)),edge:fine?4.5:6})}
- out=await packLite(groups,{rays:+(q.get('rays')||(fine?96:48)),dots:fine?20:16,biggest:fine?1200:1000,say,solids:items.map(x=>x.i).filter(isSolid).map(({x,y,w,d,rot=0})=>({x,y,w,d,rot}))})}
+ out=await packLite(groups,{rays:+(q.get('rays')||(fine?96:48)),dots:fine?20:16,biggest:fine?1200:1000,say})}
 else out=await pack(items);
 const{raw,blob,note=''}=out,r=await fetch('/save/'+(fine?'fine':low?'light':'high'),{method:'POST',body:blob});if(!r.ok)throw Error(r.status);
 say(`Saved ${items.length} models: ${(raw/1e6).toFixed(1)} MB, ${(blob.size/1e6).toFixed(1)} MB compressed, ${Math.round((performance.now()-t0)/1000)} s. ${note}`);document.title='done'}catch(e){say('ERROR '+e.stack);document.title='error'}
