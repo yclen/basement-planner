@@ -7,7 +7,7 @@ const q=new URLSearchParams(location.search),fine=q.has('fine'),low=fine||q.has(
 try{const items=[];for(const i of list){const key=i.file||i.shape;if(!low&&LIVE.includes(key))continue;items.push({key,i,box:boxKey(i),group:await build(i)});say(`${items.length} built`);await new Promise(r=>setTimeout(r))}
 let out;if(low){const{packLite}=await import('./src/litepack.js'),{room}=await import('./src/room.js');
  const shell=room(),ceil=shell.userData.ceil;shell.remove(ceil);const groups=[{name:'room',group:shell,floor:true,error:fine?.04:.08,edge:fine?3.5:4.5},{name:'ceiling',group:ceil,ceil:true,error:.12,edge:9}];
- for(const{key,i,group}of items){const o=new THREE.Group();o.add(group);o.position.set(i.x,i.z||0,i.y);o.rotation.y=-(i.rot||0)*Math.PI/180;groups.push({name:key,group:o,error:+(q.get('error')||(fine?.03:.05)),edge:fine?4.5:6})}
+ for(const{key,i,group}of items){const o=new THREE.Group();o.add(group);o.position.set(i.x,i.z||0,i.y);o.rotation.y=-(i.rot||0)*Math.PI/180;/* the furniture you can move stays in its own pieces */groups.push({name:key,group:o,...((i.id||key==='floorstuff')&&{item:i.id||100,info:{id:i.id||100,name:i.name,x:i.x,y:i.y,w:i.w,d:i.d,h:i.h,rot:i.rot||0,loose:!!i.loose||!i.id,fixed:!i.id}}),error:+(q.get('error')||(fine?.03:.05)),edge:fine?4.5:6})}
  out=await packLite(groups,{rays:+(q.get('rays')||(fine?96:48)),dots:fine?20:16,biggest:fine?1200:1000,say})}
 else out=await pack(items);
 const{raw,blob,note=''}=out,r=await fetch('/save/'+(fine?'fine':low?'light':'high'),{method:'POST',body:blob});if(!r.ok)throw Error(r.status);

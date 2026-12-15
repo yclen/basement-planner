@@ -82,6 +82,12 @@ if(l<.5){gl_FragColor=vec4(textureLod(c,n,0.).rgb,1.);return;}
 vec3 t=normalize(cross(abs(n.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.),n)),b=cross(n,t);float a=r*r,w=0.;vec3 o=vec3(0.);
 for(int i=0;i<256;i++){float e=(float(i)+.5)/256.,f=float(i)*2.399963,h=sqrt((1.-e)/(1.+(a*a-1.)*e)),q=sqrt(1.-h*h);vec3 H=t*cos(f)*q+b*sin(f)*q+n*h,L=reflect(-n,H);float k=dot(n,L);if(k>0.){o+=min(textureLod(c,L,1.+r*2.5).rgb,vec3(9.))*k;w+=k;}}
 gl_FragColor=vec4(o/max(w,.001),1.);}`}),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m),S=new THREE.Scene;q.frustumCulled=false;S.add(q);R.setRenderTarget(flat);R.render(S,new THREE.Camera);R.setRenderTarget(null);m.dispose();q.geometry.dispose()}
+/** Furniture you can move. The floor was lit as if the room were empty, so each piece carries its own soft shadow. */
+function furniture(list,groups){const r=Math.PI/180,flat=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),a=new THREE.Matrix4,b=new THREE.Matrix4;
+ return list.map(info=>{const g=groups.get(info.id);if(!g)return null;const{x:x0,y:y0,rot:r0,w,d,h}=info,m=8,N=32,px=new Uint8Array(N*N*4),fade=(t,len)=>{const s=Math.min(1,Math.min(t,1-t)*len/(m+2));return s*s*(3-2*s)};
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++)px[(j*N+i)*4+3]=255*fade((i+.5)/N,w+m*2)*fade((j+.5)/N,d+m*2);const t=new THREE.DataTexture(px,N,N);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;
+  const s=new THREE.Mesh(flat,new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:Math.min(.6,.3+h/80),depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));s.scale.set(w+m*2,1,d+m*2);s.position.set(x0,.1,y0);s.rotation.y=-r0*r;s.renderOrder=1;if(!info.fixed)g.add(s);
+  return{...info,shown:true,show(v){this.shown=v;g.visible=v},place(x,y,rot){this.x=x;this.y=y;this.rot=rot;g.matrix.makeTranslation(x,0,y).multiply(a.makeRotationY(-(rot-r0)*r)).multiply(b.makeTranslation(-x0,0,-y0));g.matrixWorldNeedsUpdate=true}}}).filter(Boolean)}
 export async function start({canvas,say,mark,shot}){
  const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,stencil:false,powerPreference:'high-performance'});R.toneMapping=THREE.AgXToneMapping;R.toneMappingExposure=1.7;R.sortObjects=true;
  const S=new THREE.Scene,cam=new THREE.PerspectiveCamera(68,1,2,900);S.background=new THREE.Color('#0b0a09');S.matrixAutoUpdate=false;
@@ -95,6 +101,7 @@ export async function start({canvas,say,mark,shot}){
   const defines={BOX:head.box.map(v=>v.toFixed(1)).join()},uniforms={env,envOn};if(p.map>=0){defines.MAP='';uniforms.map={value:tex[p.map]};uniforms.range={value:new THREE.Vector4(...head.tex[p.map].r)}}if(p.glow)defines.GLOWS='';if(p.cut)defines.CUT=p.cut.toFixed(3);if(p.clear)defines.CLEAR='';if(p.decal)defines.DECAL='';else if(!p.floor&&!p.ceil&&(p.glow||p.sheet))defines.LAYER='';if(p.floor){defines.FLOOR='';uniforms.floorLight={value:floorLight}}if(p.mirror)defines.MIRROR='';
   const m=new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,defines,uniforms,transparent:p.clear,depthWrite:!p.clear||p.cut>0,side:p.two?THREE.DoubleSide:THREE.FrontSide});m.forceSinglePass=true;
   if(p.mirror){const{on,map,mtx}=reflector(m,{w:fine?512:320,h:fine?1024:640,samples:0,every:2});uniforms.reflOn=on;uniforms.reflMap=map;uniforms.reflMtx=mtx;mirrors.push(m)}mats.set(key,m);return m};
+ const groups=new Map,groupOf=id=>{if(!groups.has(id)){const g=new THREE.Group;g.matrixAutoUpdate=false;S.add(g);groups.set(id,g)}return groups.get(id)};
  let t0=performance.now(),done=0;
  for(const p of head.parts){const n=p.n,get=(src,size,T)=>{const u=new Uint8Array(n*size);MD.decodeVertexBuffer(u,n,size,by(src));return new T(u.buffer)},g=new THREE.BufferGeometry;
   g.setAttribute('position',new THREE.BufferAttribute(get(p.p,8,Int16Array),4,true));
@@ -102,10 +109,10 @@ export async function start({canvas,say,mark,shot}){
   const turn=new THREE.BufferAttribute(get(p.nr,4,Int8Array),4,true);g.setAttribute('turn',turn);if(p.mirror)g.setAttribute('normal',turn);
   g.setAttribute('tint',new THREE.BufferAttribute(get(p.co,4,Uint8Array),4,true));g.setAttribute('lit',new THREE.BufferAttribute(get(p.li,4,Uint8Array),4,true));if(p.uv)g.setAttribute('spot',new THREE.BufferAttribute(get(p.uv,4,Uint16Array),2,true));
   const size=p.wide?4:2,ix=new Uint8Array(p.ni*size);MD.decodeIndexBuffer(ix,p.ni,size,by(p.ix));g.setIndex(new THREE.BufferAttribute(p.wide?new Uint32Array(ix.buffer):new Uint16Array(ix.buffer),1));
-  const e=new THREE.Mesh(g,material(p));e.position.fromArray(p.c);e.scale.setScalar(p.s);e.updateMatrix();e.matrixAutoUpdate=false;e.name=p.name;e.renderOrder=p.decal?1:0;S.add(e);if(p.ceil)ceil.push(e);
+  const e=new THREE.Mesh(g,material(p));e.position.fromArray(p.c);e.scale.setScalar(p.s);e.updateMatrix();e.matrixAutoUpdate=false;e.name=p.name;e.renderOrder=p.decal?1:0;(p.item?groupOf(p.item):S).add(e);if(p.ceil)ceil.push(e);
   // hand the memory back once the graphics card has it
   if(!p.mirror){g.computeBoundingSphere();for(const k in g.attributes)g.attributes[k].onUpload(function(){this.array=null});g.index.onUpload(function(){this.array=null})}
   done++;if(!shot&&performance.now()-t0>60){say(.85+done/head.parts.length*.1);await new Promise(r=>setTimeout(r));t0=performance.now()}}
- mark('models');const cube=new THREE.WebGLCubeRenderTarget(128,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}),flat=new THREE.WebGLRenderTarget(1024,128,{type:THREE.HalfFloatType,depthBuffer:false}),blank=new THREE.DataTexture(new Uint8Array(4),1,1),eye=new THREE.CubeCamera(2,900,cube);blank.needsUpdate=true;env.value=blank;
+ const items=furniture(head.items||[],groups);mark('models');const cube=new THREE.WebGLCubeRenderTarget(128,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}),flat=new THREE.WebGLRenderTarget(1024,128,{type:THREE.HalfFloatType,depthBuffer:false}),blank=new THREE.DataTexture(new Uint8Array(4),1,1),eye=new THREE.CubeCamera(2,900,cube);blank.needsUpdate=true;env.value=blank;
  if(!shot)await R.compileAsync(S,cam);mark('shaders');eye.position.set(125,50,85);S.add(eye);eye.update(R,S);S.remove(eye);blur(R,cube,flat);cube.dispose();env.value=flat.texture;envOn.value=1.1;mark('light');
- return{R,S,cam,ceil,maxRatio:fine?2.5:1.75,minRatio:.8,still:false,resize(w,h,ratio){R.setPixelRatio(ratio);R.setSize(w,h,false)},render(last){for(const m of mirrors)m.userData.fresh=last;R.render(S,cam)}}}
+ return{R,S,cam,ceil,items,maxRatio:fine?2.5:1.75,minRatio:.8,still:false,resize(w,h,ratio){R.setPixelRatio(ratio);R.setSize(w,h,false)},render(last){for(const m of mirrors)m.userData.fresh=last;R.render(S,cam)}}}
